@@ -19,7 +19,13 @@ import {
   browserFiles,
   browserRestrictedImports,
   restrictedImports,
+  sqlTestFiles,
+  srcFiles,
+  srcRestrictedImports,
+  srcTestFiles,
+  srcTestRestrictedImports,
 } from './tools/oxlint/repo/restricted-imports.ts'
+import { testInclude } from './tools/oxlint/repo/test-files.ts'
 import effectTsconfig from './tsconfig.effect.json' with { type: 'json' }
 
 // tsconfig.effect.json is the single Effect diagnostics policy. The patched tsc
@@ -111,15 +117,35 @@ const config = defineConfig({
       'anti-slop-effect/no-manual-tagged-construction': 'error',
       'anti-slop-effect/no-service-constructor-imports': 'error',
       'anti-slop-effect/prefer-effect-match': 'error',
+      'repo/no-loose-trip-module': 'error',
+      'repo/no-module-mock-except-server-functions': 'error',
       'repo/no-split-module-entry-import': 'error',
+      'repo/no-split-module-sibling-import': 'error',
+      'repo/split-module-entry-re-exports-siblings': 'error',
+      'repo/test-file-is-run': 'error',
       'no-restricted-imports': ['error', restrictedImports],
     },
+    // A later override wins, and each replaces the rule's options whole.
     overrides: [
+      {
+        files: srcFiles,
+        rules: {
+          'no-restricted-imports': ['error', srcRestrictedImports],
+          'repo/no-process-env': 'error',
+        },
+      },
       {
         files: browserFiles,
         excludeFiles: browserFileExceptions,
         rules: {
           'no-restricted-imports': ['error', browserRestrictedImports],
+        },
+      },
+      {
+        files: srcTestFiles,
+        excludeFiles: sqlTestFiles,
+        rules: {
+          'no-restricted-imports': ['error', srcTestRestrictedImports],
         },
       },
     ],
@@ -138,7 +164,7 @@ const config = defineConfig({
   environments: {
     ssr: { define: { 'process.env.TSS_PRERENDERING': JSON.stringify('true') } },
   },
-  test: { include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'] },
+  test: { include: testInclude },
   // Tests run the Effect services in Node; the Worker and UI plugins are only
   // for dev and build (the Cloudflare plugin cannot start under Vitest).
   plugins: lazyPlugins(() => {
