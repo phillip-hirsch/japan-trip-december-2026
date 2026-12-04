@@ -1,3 +1,5 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { RuleTester } from 'vite-plus/lint/plugins-dev'
@@ -189,6 +191,10 @@ tester.run('no-error-instance-in-deep-equal', noErrorInstanceInDeepEqualRule, {
     "assertFailedWith(error, new StayNotFound({ stayId: 'gone' }))",
     "assert.deepStrictEqual({ ...error }, { _tag: 'StayNotFound', stayId: 'gone' })",
     "assert.deepStrictEqual(ticked, new Set(['a']))",
+    // Deep equality compares these by content, so they stay allowed.
+    'assert.deepStrictEqual(bytes, new Uint16Array([1]))',
+    "assert.deepStrictEqual(pattern, new RegExp('a'))",
+    "assert.deepStrictEqual(warned, new Warned({ problem: 'late' }))",
     "assert.strictEqual(error._tag, 'StayNotFound')",
   ],
   invalid: [
@@ -200,5 +206,65 @@ tester.run('no-error-instance-in-deep-equal', noErrorInstanceInDeepEqualRule, {
       code: 'assert.deepStrictEqual({ blank, missing }, { blank: new ChecklistTextInvalid({ maxLength: 500 }), missing: [new ChecklistItemNotFound({ itemId })] })',
       errors: [{ messageId: 'weak' }],
     },
+    {
+      code: "assert.deepStrictEqual(error, new TypeError('bad input'))",
+      errors: [{ messageId: 'weak' }],
+    },
+    {
+      code: "assert.deepStrictEqual(error, new globalThis.Error('bad input'))",
+      errors: [{ messageId: 'weak' }],
+    },
   ],
 })
+
+// With no src/ to read, the rule still runs and knows the built-in errors.
+new RuleTester({ cwd: mkdtempSync(path.join(tmpdir(), 'no-src-')) }).run(
+  'no-error-instance-in-deep-equal, with no src folder',
+  noErrorInstanceInDeepEqualRule,
+  {
+    valid: [
+      "assert.deepStrictEqual(error, new StayNotFound({ stayId: 'gone' }))",
+    ],
+    invalid: [
+      {
+        code: "assert.deepStrictEqual(error, new TypeError('bad input'))",
+        errors: [{ messageId: 'weak' }],
+      },
+    ],
+  },
+)
+
+const declared = mkdtempSync(path.join(tmpdir(), 'declared-'))
+
+mkdirSync(path.join(declared, 'src'))
+
+writeFileSync(
+  path.join(declared, 'src/errors.ts'),
+  [
+    '// class Commented extends Error {}',
+    'class Plain {}',
+    'class Nested extends namespace.errors.BaseError {}',
+    'export abstract class Refused extends Schema.TaggedError<Refused>()() {}',
+  ].join('\n'),
+)
+
+new RuleTester({ cwd: declared }).run(
+  'no-error-instance-in-deep-equal, reading the declarations in src',
+  noErrorInstanceInDeepEqualRule,
+  {
+    valid: [
+      'assert.deepStrictEqual(actual, new Commented())',
+      'assert.deepStrictEqual(actual, new Plain())',
+    ],
+    invalid: [
+      {
+        code: 'assert.deepStrictEqual(actual, new Nested())',
+        errors: [{ messageId: 'weak' }],
+      },
+      {
+        code: 'assert.deepStrictEqual(actual, new Refused())',
+        errors: [{ messageId: 'weak' }],
+      },
+    ],
+  },
+)
