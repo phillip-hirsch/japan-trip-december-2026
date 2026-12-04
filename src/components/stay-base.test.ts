@@ -69,7 +69,7 @@ describe('changing a Base', () => {
 
     assert.strictEqual(
       notSavedProblem(editor.field().field.state),
-      'The app doesn’t know that place. Add new places with the places guide, docs/agents/places.md.',
+      'The app doesn’t know that place. Add new places to the catalogue in src/trip/catalogue/places.ts.',
     )
     assert.strictEqual(editor.field().frame.view, 'form')
     assert.strictEqual(editor.schedulesShown(), 'schedules, read 1')
