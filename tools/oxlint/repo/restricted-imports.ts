@@ -36,7 +36,7 @@ const everywhere = {
 }
 
 const browserEffectMessage =
-  "Browser code may value-import only Predicate, Data and Match from 'effect'; Schema and the Effect runtime cost about 75 KB gzip (docs/research/effect-v4.md). Use `import type`, or move the code to a server module."
+  "Browser code may value-import only Predicate, Data and Match from 'effect'; Schema and the Effect runtime cost about 75 KB gzip. Use `import type`, or move the code to a server module."
 
 /** Files bundled only for the browser. */
 export const browserFiles = [

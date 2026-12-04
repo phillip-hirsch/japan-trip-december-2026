@@ -10,4 +10,4 @@ The app has one user and holds his bookings, notes and day-by-day whereabouts, s
 - An expired session breaks `fetch()` calls with an opaque redirect. Server-function calls send `X-Requested-With: XMLHttpRequest` and `redirect: 'manual'`, treat a 401 or `opaqueredirect` response as "session expired", keep unsaved input, and reload the page at the top level to log in again.
 - Worker-level Access blocks WebSockets, which is acceptable because devices sync when the app is opened or regains focus.
 - Before the trip, Phillip logs in in Safari on his iPhone and then adds the app to the Home Screen, since iOS copies cookies into the installed app only once, at install time.
-- Research: `docs/research/cloudflare-access.md`.
+- Research: `docs/research/cloudflare-access.md` (deleted 2026-12-04; see git history).
