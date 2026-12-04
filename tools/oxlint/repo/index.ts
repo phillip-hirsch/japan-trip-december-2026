@@ -1,5 +1,6 @@
 import { eslintCompatPlugin } from 'vite-plus/lint/plugins'
 
+import { noErrorInstanceInDeepEqualRule } from './assertions.ts'
 import { noSplitModuleEntryImportRule } from './no-split-module-entry-import.ts'
 import { noLooseTripModuleRule, testFileIsRunRule } from './placement.ts'
 import {
@@ -15,6 +16,7 @@ import {
 const repoPlugin = eslintCompatPlugin({
   meta: { name: 'repo' },
   rules: {
+    'no-error-instance-in-deep-equal': noErrorInstanceInDeepEqualRule,
     'no-loose-trip-module': noLooseTripModuleRule,
     'no-module-mock-except-server-functions':
       noModuleMockExceptServerFunctionsRule,

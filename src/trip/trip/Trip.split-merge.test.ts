@@ -264,7 +264,7 @@ describe('Trip.splitStay', () => {
 
       const error = yield* Effect.flip(splitStay('gone', december(11)))
 
-      assert.deepStrictEqual(error, new StayNotFound({ stayId: 'gone' }))
+      assertFailedWith(error, new StayNotFound({ stayId: 'gone' }))
       assert.deepStrictEqual(yield* currentSchedule, before)
     }).pipe(Effect.provide([testTrip, storage])),
   )
@@ -455,7 +455,7 @@ describe('Trip.mergeStays', () => {
         mergeStays([stayIdAt(before, 1), 'gone']),
       )
 
-      assert.deepStrictEqual(error, new StayNotFound({ stayId: 'gone' }))
+      assertFailedWith(error, new StayNotFound({ stayId: 'gone' }))
       assert.deepStrictEqual(yield* currentSchedule, before)
     }).pipe(Effect.provide([testTrip, storage])),
   )

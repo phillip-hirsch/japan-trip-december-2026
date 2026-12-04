@@ -117,6 +117,7 @@ const config = defineConfig({
       'anti-slop-effect/no-manual-tagged-construction': 'error',
       'anti-slop-effect/no-service-constructor-imports': 'error',
       'anti-slop-effect/prefer-effect-match': 'error',
+      'repo/no-error-instance-in-deep-equal': 'error',
       'repo/no-loose-trip-module': 'error',
       'repo/no-module-mock-except-server-functions': 'error',
       'repo/no-split-module-entry-import': 'error',

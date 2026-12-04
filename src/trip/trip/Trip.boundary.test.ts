@@ -268,7 +268,7 @@ describe('Trip.moveStayBoundary', () => {
         ),
       )
 
-      assert.deepStrictEqual(error, new StayNotFound({ stayId: 'gone' }))
+      assertFailedWith(error, new StayNotFound({ stayId: 'gone' }))
       assert.deepStrictEqual(yield* currentSchedule, before)
     }).pipe(Effect.provide([testTrip, storage])),
   )

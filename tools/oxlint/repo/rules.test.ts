@@ -3,6 +3,7 @@ import path from 'node:path'
 import { RuleTester } from 'vite-plus/lint/plugins-dev'
 import { describe, it } from 'vite-plus/test'
 
+import { noErrorInstanceInDeepEqualRule } from './assertions.ts'
 import { noSplitModuleEntryImportRule } from './no-split-module-entry-import.ts'
 import { noLooseTripModuleRule, testFileIsRunRule } from './placement.ts'
 import {
@@ -179,6 +180,25 @@ tester.run('no-process-env', noProcessEnvRule, {
     {
       code: 'process.env.ACCESS_AUD',
       errors: [{ messageId: 'processEnv' }],
+    },
+  ],
+})
+
+tester.run('no-error-instance-in-deep-equal', noErrorInstanceInDeepEqualRule, {
+  valid: [
+    "assertFailedWith(error, new StayNotFound({ stayId: 'gone' }))",
+    "assert.deepStrictEqual({ ...error }, { _tag: 'StayNotFound', stayId: 'gone' })",
+    "assert.deepStrictEqual(ticked, new Set(['a']))",
+    "assert.strictEqual(error._tag, 'StayNotFound')",
+  ],
+  invalid: [
+    {
+      code: "assert.deepStrictEqual(error, new StayNotFound({ stayId: 'gone' }))",
+      errors: [{ messageId: 'weak' }],
+    },
+    {
+      code: 'assert.deepStrictEqual({ blank, missing }, { blank: new ChecklistTextInvalid({ maxLength: 500 }), missing: [new ChecklistItemNotFound({ itemId })] })',
+      errors: [{ messageId: 'weak' }],
     },
   ],
 })
