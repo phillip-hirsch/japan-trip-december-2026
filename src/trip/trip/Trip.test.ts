@@ -32,6 +32,7 @@ layer(testTrip)('The Itinerary', (it) => {
           .filter((section) => !section.followsRailLine)
           .map(describeRailSection),
         [],
+        'The rail geometry lacks these sections, so the map draws them straight. Run `vp run build-rail-geometry` (needs network access and unzip) and commit src/trip/catalogue/rail-geometry.json. List here only a section that build can’t cover',
       )
     }),
   )
