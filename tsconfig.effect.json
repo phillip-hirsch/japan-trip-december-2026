@@ -6,6 +6,8 @@
         "name": "@effect/language-service",
         "diagnostics": true,
         "ignoreEffectWarningsInTscExitCode": true,
+        "allowedUnstableApis": ["@effect/vitest"],
+        "brandedSchemaClasses": ["Class", "TaggedClass", "Error", "Opaque"],
         "diagnosticSeverity": {
           "abortControllerInEffect": "warning",
           "acquireReleaseDisposable": "warning",

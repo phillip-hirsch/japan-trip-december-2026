@@ -49,7 +49,10 @@ const notKept = [keys.scheduleSnapshot]
 
 // The fingerprint of the kept data at each keptDataVersion. Add one entry per
 // bump, and never change an older entry.
-const fingerprints = new Map([[5, 'd88a0a0526efe4d5']])
+const fingerprints = new Map([
+  [5, 'd88a0a0526efe4d5'],
+  [6, '20813e21332ef7c7'],
+])
 
 /**
  * A hash of every kept query's key and of the full schema of its data, with
@@ -80,14 +83,14 @@ const keptDataFingerprint = () => {
 describe('keptDataVersion', () => {
   it('covers every query, kept or not', () => {
     const covered = [...keptQueries.map(({ key }) => key), ...notKept]
-      .map(([root]) => root)
-      .sort()
+      .map(([root]) => String(root))
+      .sort((a, b) => a.localeCompare(b))
 
     assert.deepStrictEqual(
       covered,
       Object.values(keys)
         .map(([root]) => root)
-        .sort(),
+        .sort((a, b) => a.localeCompare(b)),
       'Every query key in src/trip/client/queries.reads.ts must appear in keptQueries in this file, with the schema of the data it holds, or in notKept if it has meta: { kept: false }.',
     )
   })

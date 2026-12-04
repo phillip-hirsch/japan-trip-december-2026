@@ -89,8 +89,20 @@ const withoutOwnScriptName = (config: JsonObject): JsonObject => {
 
 const expected = withoutOwnScriptName(convertToWranglerConfig(result.data))
 
-const { $schema: _schema, ...rawWrangler }: JsonObject =
-  experimental_readRawConfig({ config: 'wrangler.jsonc' }).rawConfig
+// wrangler.jsonc as Wrangler parsed it. Its RawConfig type has no index
+// signature, so it can't be read as a JsonObject without this check.
+const rawConfig: unknown = experimental_readRawConfig({
+  config: 'wrangler.jsonc',
+}).rawConfig
+
+const isParsedObject = (value: unknown): value is JsonObject =>
+  Predicate.isObject(value)
+
+if (!isParsedObject(rawConfig)) {
+  throw new Error('wrangler.jsonc does not hold an object')
+}
+
+const { $schema: _schema, ...rawWrangler } = rawConfig
 
 const actual = withoutOwnScriptName(rawWrangler)
 

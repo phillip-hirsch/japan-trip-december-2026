@@ -2,7 +2,7 @@
 // @effect-diagnostics unstableApiUsage:off
 import { SqliteClient } from '@effect/sql-sqlite-node'
 import { assert, describe, it } from '@effect/vitest'
-import { Effect, Layer, Struct } from 'effect'
+import { Array, Effect, Layer, Struct } from 'effect'
 import type { Schema } from 'effect'
 import { Migrator, SqlClient } from 'effect/sql'
 import type { SqlError } from 'effect/sql'
@@ -52,7 +52,9 @@ const insertScheduleAsShipped = Effect.fnUntraced(function* (
   const scheduleId = id
 
   const rowsIn = (table: string, rows: ReadonlyArray<Schema.JsonObject>) =>
-    sql`INSERT INTO ${sql(table)} ${sql.insert(rows)}`
+    Array.isReadonlyArrayNonEmpty(rows)
+      ? sql`INSERT INTO ${sql(table)} ${sql.insert(rows)}`
+      : Effect.void
 
   yield* rowsIn('schedules', [
     {
