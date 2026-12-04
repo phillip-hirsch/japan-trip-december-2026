@@ -33,3 +33,4 @@ todos.json
 
 # What scripts/check-cloudflare-config.ts generates to compare, removed after
 /.worker-configuration.check.d.ts
+.vitest/

@@ -107,7 +107,7 @@ const derivedChecklistOf = (
     const at = { date: anchor.date, order: tripOrderOnDate.anchor }
     const fields = { ...tickOf(anchor.id), date: anchor.date }
 
-    return ScheduleAnchor.match<Array<DerivedEntry>>(anchor, {
+    return ScheduleAnchor.match(anchor, {
       Arrival: () => [],
       ShigeharuVisit: () => [
         { ...at, item: ChecklistItem.cases.ConfirmShigeharu.make(fields) },

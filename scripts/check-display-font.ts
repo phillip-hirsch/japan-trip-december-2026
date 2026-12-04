@@ -204,7 +204,8 @@ const printableAscii = Array.from({ length: 0x7f - 0x20 }, (_, i) => 0x20 + i)
 
 const expected = new Set([
   ...printableAscii,
-  ...[...displayStrings.join('')].map((char) => char.codePointAt(0) ?? 0),
+  // The font maps code points, so split by code point, not by grapheme.
+  ...Array.from(displayStrings.join(''), (char) => char.codePointAt(0) ?? 0),
 ])
 
 const found = mappedCodePoints(cmapTable(readFileSync(fontFile)))
