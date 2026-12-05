@@ -12,4 +12,4 @@ The Worker keeps `wrangler.jsonc`, `wrangler deploy` and `wrangler types` rather
 
 - Revisit when `cf` or plugin 2.0 can supply `ctx.access` locally (or the gate gets another dev identity) and both leave beta. Until then, run no `cf` command that acts on this project: `cf migrate`, or any command that triggers [automatic configuration](https://developers.cloudflare.com/cf/projects/#automatic-configuration) (among them `cf init`, `cf dev`, `cf build`, `cf deploy` and `cf workers check`; that page has the current list). Automatic configuration does not read `wrangler.jsonc` and, outside a terminal, applies its result unprompted. Account commands such as `cf d1 list` are fine.
 - When migrating: the generated self-named `TRIP_STORE` binding and `TripStore` SQLite export match the deployed namespace, so keep the Worker and class names and ship with `cf deploy`. Local Durable Object data moves from `.wrangler/state` to `.cloudflare/state`.
-- Research: `docs/research/cf-cli-migration.md`.
+- Research: `docs/research/cf-cli-migration.md` (deleted 2026-12-04; see git history).

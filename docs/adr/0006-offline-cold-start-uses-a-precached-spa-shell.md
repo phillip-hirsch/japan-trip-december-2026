@@ -5,7 +5,7 @@ With no signal, the installed Home Screen app loads every page from a service wo
 ## Considered Options
 
 - **Cache each server-rendered page**: works only for pages opened online, keeps its own copy of the Schedule's data inside each page, and has to drop every cached page on each deploy.
-- **vite-plugin-pwa or @serwist/vite**: neither emits a service worker on TanStack Start with Cloudflare, and the upstream fixes are still open (`docs/research/offline-sync.md`).
+- **vite-plugin-pwa or @serwist/vite**: neither emits a service worker on TanStack Start with Cloudflare, and the upstream fixes are still open (`docs/research/offline-sync.md`, deleted 2026-12-04; see git history).
 
 ## Consequences
 

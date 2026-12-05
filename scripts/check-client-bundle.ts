@@ -30,7 +30,7 @@ const disallowedEffectImports = (code: string) =>
 /**
  * Fails a browser build that bundles any Effect module beyond what Predicate,
  * Data and Match import, such as Schema or the Effect runtime, which cost
- * about 75 KB gzip (docs/research/effect-v4.md). A lint rule catches a direct
+ * about 75 KB gzip. A lint rule catches a direct
  * import in browser code; this also catches one through a shared module. It
  * checks the client build and the service worker's.
  */

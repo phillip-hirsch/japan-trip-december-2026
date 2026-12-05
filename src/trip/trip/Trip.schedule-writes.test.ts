@@ -2,6 +2,7 @@ import { assert, describe, it } from '@effect/vitest'
 import { Effect } from 'effect'
 
 import { december, TimeOfDay } from '@/trip/domain/domain'
+import type { OperationId } from '@/trip/domain/domain'
 import {
   checklistItems,
   currentSchedule,
@@ -11,6 +12,7 @@ import {
   testTrip,
 } from '@/trip/trip/testing'
 import { Trip } from '@/trip/trip/Trip'
+import type { TripContract } from '@/trip/trip/Trip'
 
 const provided = Effect.provide([testTrip, storage])
 
@@ -40,9 +42,21 @@ const shown = Effect.all({
   checklist: checklistItems,
 })
 
+/** The name of every Trip write whose input takes an operation id. */
+type RecordedWrite = {
+  [K in keyof TripContract]: TripContract[K] extends (
+    input: infer Input,
+  ) => Effect.Effect<infer _A, infer _E, infer _R>
+    ? Input extends { readonly operationId: OperationId }
+      ? K
+      : never
+    : never
+}[keyof TripContract]
+
 /**
  * Every write that records its result under an operation id, run as
- * operation 200.
+ * operation 200. The type fails when a write that takes an operation id is
+ * missing here: add it, so its replay is tested.
  */
 const recordedWrites = {
   splitStay: Effect.flatMap(currentSchedule, (schedule) =>
@@ -83,7 +97,7 @@ const recordedWrites = {
       text: 'Buy a Suica',
     }),
   ),
-}
+} satisfies Record<RecordedWrite, Effect.Effect<object, object, Trip | object>>
 
 describe('Schedule writes', () => {
   it.effect('refuse invalid input as such, writing nothing', () =>

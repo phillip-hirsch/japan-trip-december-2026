@@ -92,4 +92,3 @@ The repo is public. The Itinerary and these docs are in git. The schedule, check
 - [`docs/adr`](docs/adr): storage, Access, `cf` for dev and build, offline cold start, one schedule from Option 1
 - [`docs/itinerary.md`](docs/itinerary.md): gpt-6-astra's write-up of all four Options; Option 1 is the Itinerary
 - [`docs/pre-trip-routine.md`](docs/pre-trip-routine.md): get the iPhone and desktop logged in before the Trip
-- [`docs/agents/places.md`](docs/agents/places.md): add a place, station or line
