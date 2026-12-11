@@ -18,7 +18,7 @@ Four phases, in order. Spec: [issue #1](https://github.com/phillip-hirsch/japan-
 
 - [TanStack Start](https://tanstack.com/start) and React 19. Routes in `src/routes`.
 - [Tailwind CSS](https://tailwindcss.com/) 4, dark only.
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/). `cf dev`, `cf build`, and `cf deploy --prebuilt` read `cloudflare.config.ts`. Wrangler stays for live logs, single secrets, and types ([ADR 0005](docs/adr/0005-use-cf-cli-for-dev-and-build.md)). Entry is `src/server.ts`.
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/). `cf dev`, `cf build`, and `cf deploy --prebuilt` read `cloudflare.config.ts`. It's the only Worker config; the project doesn't use Wrangler ([ADR 0005](docs/adr/0005-use-cf-cli-for-dev-and-build.md), [ADR 0008](docs/adr/0008-drop-wrangler.md)). Entry is `src/server.ts`.
 - [MapLibre GL](https://maplibre.org/) with [Protomaps](https://protomaps.com/)' dark style. The app ships the Overview map as a static archive. The Worker serves the Detail tiles from R2 behind Access, and the app hosts the glyphs, sprites and MapLibre worker itself.
 - [Effect](https://effect.website/) 4 for the Trip service and the Access gate. Tests use `@effect/vitest`.
 - [Vite+](https://viteplus.dev/) (`vp`).
@@ -34,7 +34,9 @@ vp run dev
 
 `vp run dev` runs `cf dev` on port 3000. Open http://localhost:3000.
 
-`.dev.vars` is git-ignored. `vp install` creates it from `.dev.vars.example` when it's missing. `cf` loads `ACCESS_DEV_SIMULATION` from that file because `cloudflare.config.ts` declares it as a secret. The local value is `true`. The deployed Worker sets it to `false`, because `cf deploy` refuses to deploy while a declared secret is missing. `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `ACCESS_ALLOWED_EMAIL` are text bindings in `cloudflare.config.ts`, with the same values in `wrangler.jsonc`. `.dev.vars` does not override them.
+`.dev.vars` is git-ignored. `vp install` creates it from `.dev.vars.example` when it's missing. `cf` loads `ACCESS_DEV_SIMULATION` from that file because `cloudflare.config.ts` declares it as a secret. The local value is `true`. The deployed Worker sets it to `false`, because `cf deploy` refuses to deploy while a declared secret is missing. `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `ACCESS_ALLOWED_EMAIL` are text bindings in `cloudflare.config.ts`. `.dev.vars` does not override them.
+
+`vp install` also runs `cf workers types`, which writes the git-ignored `.cloudflare/types/index.d.ts`. It gets `Env` from `cloudflare.config.ts`, so changing a binding needs no regeneration. After changing the compatibility date or flags, or after a workerd update, run `vp run cf-typegen`.
 
 ### Map tiles
 
@@ -66,11 +68,16 @@ vp test            # tests under src/
 
 ## Deploy
 
-`vp run deploy` runs `cf build`, then `cf deploy --prebuilt --mode production`, to https://japan-trip-december-2026.phillip-b52.workers.dev, the app's stable address. The Worker name is `japan-trip-december-2026`. That publishes the Build Output in `.cloudflare/output/v0`, including the prerendered shell and the TripStore SQLite export. You need `cf auth login`. Before the first `cf` deploy, run `vp exec wrangler secret put ACCESS_DEV_SIMULATION` and enter `false`. A dry run of the deploy command uploads nothing and does not check secrets. Live logs are `vp exec wrangler tail`. A single secret is `vp exec wrangler secret put`. Types are `vp run cf-typegen`.
+`vp run deploy` runs `cf build`, then `cf deploy --prebuilt --mode production`, to https://japan-trip-december-2026.phillip-b52.workers.dev, the app's stable address. The Worker name is `japan-trip-december-2026`. That publishes the Build Output in `.cloudflare/output/v0`, including the prerendered shell and the TripStore SQLite export. You need `cf auth login`. The deployed Worker already has `ACCESS_DEV_SIMULATION` set to `false`, and `cf deploy` keeps it. To change it on the existing Worker, run `vp exec cf workers secrets update ACCESS_DEV_SIMULATION --worker japan-trip-december-2026 --type secret_text --text false`. That command needs the Worker to exist. If the Worker is ever recreated, run `cf build`, then `vp exec cf deploy --prebuilt --mode production --secrets-file <file>` for the first deploy, where `<file>` is an untracked JSON file holding `{"ACCESS_DEV_SIMULATION": "false"}`. Never set it to `true`. A dry run of the deploy command uploads nothing and does not check secrets.
+
+Live logs come two ways, both live only, with nothing stored and no need for Workers Logs:
+
+- **Dashboard**: the Worker's live log view in the Cloudflare dashboard. Use this for watching requests yourself.
+- **Terminal**: `vp dlx wrangler tail japan-trip-december-2026`, with `--format json` for output a script or agent can read. Wrangler isn't a dependency, so this downloads it and needs its own `wrangler login`. Use this when an agent needs to read the Worker's output.
 
 The map needs the Detail tiles archive in the production R2 bucket. Before the first deploy, create the bucket with `vp exec cf r2 buckets create --name japan-trip-detail-tiles --location-hint apac`, then run `vp run build-map-tiles` and `vp run upload-tiles`. Upload again whenever you rebuild the extracts. Until the archive is in the bucket, every map shows its "can't load" placeholder ([#37](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/37)).
 
-Sign-in is Cloudflare Access, an email one-time PIN for one address. `src/server.ts` checks the assertion. Access is Worker-level: the team is `phillip-hirsch.cloudflareaccess.com`, the policy allows only phillip@350home.com, and the application and global sessions last one month. `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `ACCESS_ALLOWED_EMAIL` are text bindings in `cloudflare.config.ts` and the same values in `wrangler.jsonc`, not secrets. `ACCESS_AUD` is the Access application's AUD tag. If the application is ever recreated, update it in both files, or the gate refuses every request ([#14](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/14), [ADR 0002](docs/adr/0002-cloudflare-access-instead-of-in-app-login.md)). Shortening a session also ends existing logins older than the new duration, and lengthening it again doesn't bring them back, so redo the [pre-trip routine](docs/pre-trip-routine.md) after any session change ([#22](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/22)).
+Sign-in is Cloudflare Access, an email one-time PIN for one address. `src/server.ts` checks the assertion. Access is Worker-level: the team is `phillip-hirsch.cloudflareaccess.com`, the policy allows only phillip@350home.com, and the application and global sessions last one month. `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `ACCESS_ALLOWED_EMAIL` are text bindings in `cloudflare.config.ts`, not secrets. `ACCESS_AUD` is the Access application's AUD tag. It also appears in `worker.access.dev`. If the application is ever recreated, update both places, or the gate refuses every request ([#14](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/14), [ADR 0002](docs/adr/0002-cloudflare-access-instead-of-in-app-login.md)). Shortening a session also ends existing logins older than the new duration, and lengthening it again doesn't bring them back, so redo the [pre-trip routine](docs/pre-trip-routine.md) after any session change ([#22](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/22)).
 
 The repo is public. The Itinerary and these docs are in git. The schedule, checklist, notes, and bookings live in storage, not in commits ([ADR 0007](docs/adr/0007-one-schedule-created-from-option-1.md)).
 

@@ -153,7 +153,6 @@ describe('check-staged-file-size', () => {
       'pnpm-lock.yaml',
       'src/routeTree.gen.ts',
       'src/trip/catalogue/rail-geometry.json',
-      'worker-configuration.d.ts',
       'tools/oxlint/anti-slop/rules/rule.ts',
       'src/components/ui/map.tsx',
     ])

@@ -9,8 +9,8 @@
     "build": "cf build",
     "preview": "vp preview",
     "deploy": "cf build && cf deploy --prebuilt --mode production",
-    "cf-typegen": "wrangler types",
-    "prepare": "vp config && effect-tsgo patch --typescript --oxlint --tsrs && node -e \"fs.existsSync('.dev.vars') || fs.copyFileSync('.dev.vars.example', '.dev.vars')\"",
+    "cf-typegen": "cf workers types",
+    "prepare": "vp config && effect-tsgo patch --typescript --oxlint --tsrs && node -e \"fs.existsSync('.dev.vars') || fs.copyFileSync('.dev.vars.example', '.dev.vars')\" && cf workers types",
     "lint": "vp lint",
     "format": "vp fmt .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
@@ -68,8 +68,7 @@
     "typescript": "^7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "vitest": "catalog:",
-    "wrangler": "^4.172.1"
+    "vitest": "catalog:"
   },
   "devEngines": {
     "runtime": {

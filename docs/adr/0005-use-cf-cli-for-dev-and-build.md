@@ -1,8 +1,10 @@
 ---
-status: accepted
+status: accepted, amended by ADR-0008
 ---
 
 # Dev and build use the `cf` CLI
+
+[ADR 0008](0008-drop-wrangler.md) drops Wrangler and `wrangler.jsonc`. The Wrangler parts below are history.
 
 Local development, the production build, and deploy run through the `cf` CLI and `@cloudflare/vite-plugin` 2.x. `worker.access.dev` in `cloudflare.config.ts` supplies `ctx.access` for the Access gate and the prerender (ADR 0002), and `cf deploy --prebuilt --mode production` publishes the Build Output from `cf build`. Wrangler stays for live logs (`wrangler tail`), one secret (`wrangler secret put`), and `wrangler types`. Ben from Cloudflare's guidance is to use the `cf` CLI unless a task still needs Wrangler.
 
