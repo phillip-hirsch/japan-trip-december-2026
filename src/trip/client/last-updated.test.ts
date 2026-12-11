@@ -228,7 +228,7 @@ describe('when a screen was last updated', () => {
     await keptBefore.saved()
 
     await timePassesTo('2026-12-14T11:00:00')
-    loseConnection()
+    await loseConnection()
     const reopened = testQueryClient()
     keepCacheOnDevice(reopened)
     await loadQuery(reopened, dayQuery(december(14)))
@@ -292,7 +292,7 @@ describe('when a screen was last updated', () => {
     await keptBefore.saved()
 
     await timePassesTo('2026-12-14T10:00:00')
-    loseConnection()
+    await loseConnection()
     const reopened = testQueryClient()
     keepCacheOnDevice(reopened)
     await loadQuery(reopened, dayQuery(december(14)))
@@ -336,7 +336,7 @@ describe('when a screen was last updated', () => {
     await screen.close()
 
     await timePassesTo('2026-12-14T09:45:00')
-    loseConnection()
+    await loseConnection()
     const reopened = testQueryClient()
     keepCacheOnDevice(reopened)
     await loadQuery(reopened, schedule)

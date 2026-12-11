@@ -64,7 +64,7 @@ describe('Home after a save away from it', () => {
     answerHome(withNote)
     await act(async () => reportConnection(connected))
     await settle()
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -98,7 +98,7 @@ describe('Home after a save away from it', () => {
     )
     await settle()
     const opened = await opening
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -135,7 +135,7 @@ describe('Home after a save away from it', () => {
     )
     await settle()
     await opening
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -165,7 +165,7 @@ describe('Home after a save away from it', () => {
 
     answerHome(withNote)
     await saveDayNote(dayNote, 'Tsukiji at dawn.')
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -196,7 +196,7 @@ describe('Home after a save away from it', () => {
 
     answerHome(withNote)
     await saveDayNote(dayNote, 'Tsukiji at dawn.')
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -216,7 +216,7 @@ describe('Home after it moved on offline', () => {
     answerSnapshot(snapshot)
     answerHome(homeDuringTrip('2026-12-14T21:00:00'))
     const app = await openHome(testQueryClient())
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     await timePassesTo('2026-12-15T07:00:00')
 

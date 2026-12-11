@@ -59,7 +59,7 @@ describe('Home with the device clock set wrong', () => {
       serverReadsHome()
       const app = await openHome(testQueryClient())
 
-      loseConnection()
+      await loseConnection()
       vi.mocked(getHome).mockImplementation(serverOutOfReach)
       await timePassesTo('2026-12-14T23:59:59')
       const beforeMidnight = app.shown()
@@ -93,7 +93,7 @@ describe('Home with the device clock set wrong', () => {
       serverReadsHome()
       await (await openHomeFromCold()).close()
 
-      loseConnection()
+      await loseConnection()
       vi.mocked(getHome).mockImplementation(serverOutOfReach)
       clockAt('2026-12-14T23:55:00', ahead)
       const beforeMidnight = await openHomeFromCold()
@@ -150,7 +150,7 @@ describe('Home with the device clock set wrong', () => {
     serverReadsHome()
     const app = await openHomeRenderedIntoPage()
 
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     await timePassesTo('2026-12-14T23:58:00')
     const openBeforeMidnight = app.shown()

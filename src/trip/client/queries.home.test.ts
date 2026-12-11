@@ -48,7 +48,7 @@ describe('Home offline during the Trip', () => {
     answerHome(homeDuringTrip('2026-12-14T21:00:00'))
     const app = await openHome(testQueryClient())
 
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     await timePassesTo('2026-12-15T00:00:00')
 
@@ -66,7 +66,7 @@ describe('Home offline during the Trip', () => {
     await (await openHomeFromCold()).close()
 
     vi.setSystemTime(tokyoTime('2026-12-15T07:30:00'))
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHomeFromCold()
 
@@ -94,7 +94,7 @@ describe('Home offline at the Trip boundaries', () => {
     answerHome(withSchedule)
     const app = await openHome(testQueryClient())
 
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     await timePassesTo('2026-12-05T00:00:00')
 
@@ -137,7 +137,7 @@ describe('Home offline at the Trip boundaries', () => {
     answerHome(edited)
     await timePassesTo('2026-12-04T21:00:00')
     await act(() => loadQuery(queryClient, homeQuery))
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     await timePassesTo('2026-12-05T00:00:00')
 
@@ -154,7 +154,7 @@ describe('Home offline at the Trip boundaries', () => {
     answerHome(homeBeforeTrip)
     const app = await openHome(testQueryClient())
 
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     await timePassesTo('2026-12-06T00:00:00')
 
@@ -174,7 +174,7 @@ describe('Home offline at the Trip boundaries', () => {
     answerHome(homeDuringTrip('2026-12-20T21:00:00'))
     const app = await openHome(testQueryClient())
 
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     await timePassesTo('2026-12-21T00:00:00')
 
