@@ -6,10 +6,10 @@ import * as entrypoint from './src/server.ts' with { type: 'cf-worker' }
 export default defineConfig({
   worker: {
     name: 'japan-trip-december-2026',
-    compatibilityDate: '2025-09-02',
-    // enable_ctx_exports gives `exports.TripStore` without a binding; it is
-    // on by default only from compatibility date 2025-11-17.
-    compatibilityFlags: ['nodejs_compat', 'enable_ctx_exports'],
+    // Matches the installed workerd, and turns on nodejs_compat and
+    // ctx.exports without flags. Moving it turns on every runtime change dated
+    // in between, so read the compatibility flags list first.
+    compatibilityDate: '2026-12-08',
     entrypoint,
     workersDev: true,
     previewUrls: false,
