@@ -34,9 +34,10 @@ const refusal = (status: 403 | 503) =>
  * The Worker entry: every request that reaches the Worker passes the Access
  * gate before a Detail tile or TanStack Start answers it. Static assets and
  * prerendered HTML are served without running the Worker, behind Cloudflare
- * Access at the edge.
+ * Access at the edge. Typed up front, because cloudflare.config.ts infers
+ * `Env` from this module's types.
  */
-export default {
+const worker: ExportedHandler<Env> = {
   async fetch(request, _env, ctx) {
     const exit = await accessRuntime.runPromiseExit(
       AccessGate.use((gate) => gate.check(request, ctx.access)).pipe(
@@ -55,7 +56,9 @@ export default {
 
     return handler.fetch(request, { context: { email: decision.email } })
   },
-} satisfies ExportedHandler<Env>
+}
+
+export default worker
 
 declare module '@tanstack/react-start' {
   interface Register {

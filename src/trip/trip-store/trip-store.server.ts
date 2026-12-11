@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers'
+import { exports } from 'cloudflare:workers'
 import { Effect, Schema } from 'effect'
 
 import { runToPromise, tripRuntime } from '@/trip/trip/runtime.server'
@@ -27,7 +27,7 @@ export const callTripOperation = <K extends TripOperationName>(
     // Awaiting turns RPC's union of per-name promises into one promise.
     Effect.promise(
       async () =>
-        await env.TRIP_STORE.getByName('phillip', {
+        await exports.TripStore.getByName('phillip', {
           locationHint: 'apac-ne',
         }).run(name, input),
     ).pipe(
