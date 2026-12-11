@@ -1,6 +1,7 @@
 {
   "name": "japan-trip-december-2026",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "cf dev",

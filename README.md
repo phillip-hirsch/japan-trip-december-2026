@@ -1,101 +1,135 @@
 # Japan, December 2026
 
-Private web app for Phillip's fourth trip to Japan, December 6–20, 2026 (14 nights).
+[![CI](https://github.com/phillip-hirsch/japan-trip-december-2026/actions/workflows/ci.yml/badge.svg)](https://github.com/phillip-hirsch/japan-trip-december-2026/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A personal travel companion web app for one trip: Phillip's two weeks in Japan, December 6–20, 2026. It planned the route before the Trip, and during it, it shows each day's plan on his iPhone, even with no signal.
+
+The app runs on Cloudflare Workers behind Cloudflare Access, and one person uses it. The code is public so others can read it, learn from it or fork it.
+
+<table>
+  <tr>
+    <td><img src="docs/images/today.png" alt="Home on December 11, showing Today: day 6 of 15, the morning visit and its notes" width="260"></td>
+    <td><img src="docs/images/schedule.png" alt="The Schedule page with the Trip note and the first Stay, three nights in Tokyo" width="260"></td>
+    <td><img src="docs/images/map.png" alt="The map of central Japan, with the Trip's train moves drawn along the real rail lines between Tokyo, Kanazawa and Kyoto" width="260"></td>
+  </tr>
+  <tr>
+    <td align="center">Today</td>
+    <td align="center">Schedule</td>
+    <td align="center">Map</td>
+  </tr>
+</table>
+
+## Features
+
+- **Today on Home.** During the Trip, Home opens on the current Day in Tokyo time and moves to the next one at Tokyo midnight. Before the Trip, it counted down the days.
+- **One Schedule.** Stays, all 15 Days, and the fixed points of the Trip: arrival, a morning visit, a birthday, and departure. The Schedule started as a copy of the [Itinerary](docs/itinerary.md) and changes as plans do.
+- **Day pages.** Each Day has its Activities in Phillip's own order, with optional Tokyo times, notes and Pins.
+- **Stay edits.** Split a Stay, merge two, move the date between them, or change a Stay's Base. The Schedule refuses an edit that breaks its rules and says why.
+- **Hotel details and Pins.** Each Stay keeps its hotel's name, address and confirmation number. A Pin comes from a pasted Google Maps link or a drop on the map.
+- **Notes and a Checklist.** A Trip note, Stay notes and Day notes, plus a Checklist with reminder dates.
+- **Map.** Train moves follow the real rail lines, from Japan's national rail data, when the route is known. The full-screen map shows every Stay, Pin and move.
+- **Offline.** The app installs to the iPhone Home Screen. With no connection, it opens from a cold start and shows the Schedule, every Day, the Checklist and notes from what the phone kept. The map draws all of Japan offline, with street detail wherever it was viewed online. Editing pauses until the connection returns.
+- **Sync.** Every device catches up when the app opens, regains focus or reconnects. A save that can't reach the server keeps its text in the field, marked "not saved", with a Retry button.
+
+[`GLOSSARY.md`](GLOSSARY.md) defines the capitalized terms.
 
 ## Status
 
-Four phases, in order. Spec: [issue #1](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/1).
+All four phases are live. The spec is [issue #1](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/1).
 
-**Phase 1, plan.** Done. Phillip picked Option 1 of gpt-6-astra's four ([`docs/itinerary.md`](docs/itinerary.md)). It is the Itinerary, and the app's one schedule was created from it ([ADR 0007](docs/adr/0007-one-schedule-created-from-option-1.md)).
+| Phase       | What it covers                                                                | Status |
+| ----------- | ----------------------------------------------------------------------------- | ------ |
+| 1. Plan     | Four candidate Itineraries from gpt-6-astra, compared on a map. Option 1 won. | Done   |
+| 2. Schedule | The Schedule, Day pages, notes, the Checklist and sync                        | Live   |
+| 3. Bookings | Activities, Hotel details, Stay edits, Pins and the full-screen map           | Live   |
+| 4. Offline  | The Home Screen app, offline reading and the offline map                      | Live   |
 
-**Phase 2, schedule.** Live at https://japan-trip-december-2026.phillip-b52.workers.dev, behind Cloudflare Access. Home counts whole days until midnight on December 6 in Tokyo. The schedule shows its stays, all 15 days, and the anchors: arrival, the Shigeharu visit on the morning of December 11, the birthday on December 15, and departure. It has a page for each day, stay notes, day notes, a trip note, and a checklist. Its map draws train moves along the real rail lines when the route is known, and a move with no route as a straight line between the places it joins. During the trip, Home shows today's page. It's stored in a SQLite Durable Object near Japan ([ADR 0001](docs/adr/0001-durable-object-sqlite-for-schedule-data.md)). Devices catch up when the app opens, regains focus, or reconnects. Before the Trip, follow the [pre-trip routine](docs/pre-trip-routine.md).
+After the choice in Phase 1, the app dropped comparing and choosing Itineraries and kept one Schedule ([ADR 0007](docs/adr/0007-one-schedule-created-from-option-1.md)).
 
-**Phase 3, bookings.** Not built. Activities, hotel details, stay edits, pins from map links, and a full-screen map.
+## Tech stack
 
-**Phase 4, offline.** Live. The app installs to the iPhone Home Screen with its own name and icon. Pages link `public/manifest.webmanifest` with credentials, so the request carries the Access session. With no connection, the schedule, Today, the checklist and notes open from what the device kept. The map draws all of Japan offline from the Overview map, which ships with the app, with street detail wherever Phillip viewed it online.
+- [TanStack Start](https://tanstack.com/start) and [React](https://react.dev/) 19, with file routes in `src/routes`
+- [Effect](https://effect.website/) 4 for the Trip service and the Access gate, tested with `@effect/vitest`
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/), with the Schedule in a SQLite [Durable Object](https://developers.cloudflare.com/durable-objects/) near Japan ([ADR 0001](docs/adr/0001-durable-object-sqlite-for-schedule-data.md)) and the map's street detail in R2
+- [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) for sign-in, with no login code in the app ([ADR 0002](docs/adr/0002-cloudflare-access-instead-of-in-app-login.md))
+- Cloudflare's `cf` CLI for dev, build and deploy, configured by `cloudflare.config.ts` ([ADR 0005](docs/adr/0005-use-cf-cli-for-dev-and-build.md), [ADR 0008](docs/adr/0008-drop-wrangler.md))
+- [MapLibre GL](https://maplibre.org/) with [Protomaps](https://protomaps.com/) tiles in a dark style
+- [Serwist](https://serwist.pages.dev/) for the service worker that keeps the app usable offline ([ADR 0006](docs/adr/0006-offline-cold-start-uses-a-precached-spa-shell.md))
+- [Tailwind CSS](https://tailwindcss.com/) 4, dark only, with shadcn/ui on [Base UI](https://base-ui.com/)
+- [Vite+](https://viteplus.dev/) (`vp`) and pnpm
 
-## Stack
+## Getting started
 
-- [TanStack Start](https://tanstack.com/start) and React 19. Routes in `src/routes`.
-- [Tailwind CSS](https://tailwindcss.com/) 4, dark only.
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/). `cf dev`, `cf build`, and `cf deploy --prebuilt` read `cloudflare.config.ts`. It's the only Worker config; the project doesn't use Wrangler ([ADR 0005](docs/adr/0005-use-cf-cli-for-dev-and-build.md), [ADR 0008](docs/adr/0008-drop-wrangler.md)). Entry is `src/server.ts`.
-- [MapLibre GL](https://maplibre.org/) with [Protomaps](https://protomaps.com/)' dark style. The app ships the Overview map as a static archive. The Worker serves the Detail tiles from R2 behind Access, and the app hosts the glyphs, sprites and MapLibre worker itself.
-- [Effect](https://effect.website/) 4 for the Trip service and the Access gate. Tests use `@effect/vitest`.
-- [Vite+](https://viteplus.dev/) (`vp`).
-- shadcn/ui on Base UI.
-- Shippori Mincho subset for headings and a few Japanese strings.
-
-## Local development
+You need Node.js 26.15 or later and [Vite+](https://viteplus.dev/). Vite+ downloads the pnpm version the project pins.
 
 ```bash
+git clone https://github.com/phillip-hirsch/japan-trip-december-2026.git
+cd japan-trip-december-2026
 vp install
 vp run dev
 ```
 
-`vp run dev` runs `cf dev` on port 3000. Open http://localhost:3000.
+Open http://localhost:3000. Locally, a simulation stands in for Cloudflare Access, so you're signed in as the app's one user. The local store creates the Schedule from the Itinerary on first start.
 
-`.dev.vars` is git-ignored. `vp install` creates it from `.dev.vars.example` when it's missing. `cf` loads `ACCESS_DEV_SIMULATION` from that file because `cloudflare.config.ts` declares it as a secret. The local value is `true`. The deployed Worker sets it to `false`, because `cf deploy` refuses to deploy while a declared secret is missing. `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `ACCESS_ALLOWED_EMAIL` are text bindings in `cloudflare.config.ts`. `.dev.vars` does not override them.
+The local map shows street detail only around Tokyo Station, and only after you seed the local tile bucket. [`docs/development.md`](docs/development.md) covers that, the build, and the rest of the local setup.
 
-`vp install` also runs `cf workers types`, which writes the git-ignored `.cloudflare/types/index.d.ts`. It gets `Env` from `cloudflare.config.ts`, so changing a binding needs no regeneration. After changing the compatibility date or flags, or after a workerd update, run `vp run cf-typegen`.
-
-### Map tiles
-
-The map draws zoom 0–8 from the Overview map, `public/overview.pmtiles`, a static file the service worker precaches and the map reads whole. Closer in, the street detail comes from the Detail tiles, one PMTiles archive in the Worker's R2 bucket (`DETAIL_TILES`, object `detail.pmtiles`). The Worker serves it tile by tile at `/tiles/detail/{z}/{x}/{y}.mvt`, after the Access gate. The service worker keeps each Detail tile once viewed, up to 200 MB in IndexedDB, dropping the least recently viewed first. Glyphs and sprites are static files in `public/map`, precached too.
+### Checks
 
 ```bash
-vp run build-map-tiles    # extracts the Overview map and the Detail tiles (needs Go)
-vp run seed-local-tiles   # puts tiles/detail-local.pmtiles in the local bucket
-vp run build-map-assets   # refreshes public/map
-```
-
-`build-map-tiles` reads the latest Protomaps daily build, or the build date you pass. It writes three extracts and prints their sizes:
-
-- `public/overview.pmtiles`: the Overview map, Japan to zoom 8, about 10 MB. Commit it.
-- `tiles/detail.pmtiles`: zoom 0–14, a 24 km box around every place in `src/trip/catalogue/places.ts`.
-- `tiles/detail-local.pmtiles`: a 4 km box around Tokyo Station.
-
-Run it again after adding a place. Locally, the map shows street detail only around Tokyo Station.
-
-```bash
-vp check           # format, lint, and typecheck
+vp check           # format, lint and typecheck
 vp run typecheck   # patched tsc, including Effect diagnostics
 vp test            # tests under src/
+vp run build       # the production build, which also checks the browser bundle
 ```
 
-`vp run build-app-manifest` writes the web manifest and its icons to `public/` and the Apple touch icon to `src/icons/`. It reads the name and colours from `src/lib/app-identity.ts` and draws 日本 from the display font. It needs `uv`. Run it after changing either, and commit the result. Every page inlines the touch icon, because Safari fetches link icons without cookies and Access would answer a URL with its login page.
+CI runs the same checks on every pull request.
 
-`vp run build` runs `cf build`. It builds the Worker and prerenders only the SPA shell the service worker answers with offline ([ADR 0006](docs/adr/0006-offline-cold-start-uses-a-precached-spa-shell.md)), fetching it through the preview's Access simulation. The build fails if the client output holds any other HTML, or if the shell contains an email address or loader data (`scripts/prerender.ts`). `vp preview` serves that build with the same Access simulation.
+## Project structure
 
-## Deploy
+```text
+src/
+  routes/       /, /schedule, /schedule/$date, /map, /checklist
+  trip/         one folder per service, plus what they share
+    domain/         types, calendar, limits and Schedule rules shared by browser and server
+    catalogue/      places, stations, rail lines and rail geometry
+    itinerary/      the Itinerary, Option 1
+    trip/           the Trip service, its runtime, server functions and tests
+    trip-store/     the Trip store Durable Object and Trip writes
+    schedule-store/ SQL queries and migrations
+    detail-tiles/   the Detail tiles archive
+    location-links/ the Google Maps link resolver
+    client/         React Query, Drafts and route params
+  access/       the Access gate
+  components/   UI, maps, tab bar and sidebar
+  server.ts     the Worker entry
+scripts/        map tiles, rail geometry, the display font, the app manifest, the prerender and build checks
+docs/           ADRs, the Itinerary write-up and guides
+```
 
-`vp run deploy` runs `cf build`, then `cf deploy --prebuilt --mode production`, to https://japan-trip-december-2026.phillip-b52.workers.dev, the app's stable address. The Worker name is `japan-trip-december-2026`. That publishes the Build Output in `.cloudflare/output/v1`, including the prerendered shell and the TripStore SQLite export. You need `cf auth login`. The deployed Worker already has `ACCESS_DEV_SIMULATION` set to `false`, and `cf deploy` keeps it. To change it on the existing Worker, run `vp exec cf workers secrets update ACCESS_DEV_SIMULATION --worker japan-trip-december-2026 --type secret_text --text false`. That command needs the Worker to exist. If the Worker is ever recreated, run `cf build`, then `vp exec cf deploy --prebuilt --mode production --secrets-file <file>` for the first deploy, where `<file>` is an untracked JSON file holding `{"ACCESS_DEV_SIMULATION": "false"}`. Never set it to `true`. A dry run of the deploy command uploads nothing and does not check secrets.
+## Documentation
 
-Live logs come two ways, both live only, with nothing stored and no need for Workers Logs:
+- [`docs/development.md`](docs/development.md): local setup, map tiles, app icons and the build
+- [`docs/deployment.md`](docs/deployment.md): deploying, logs, the R2 tile bucket and Cloudflare Access
+- [`docs/pre-trip-routine.md`](docs/pre-trip-routine.md): getting the iPhone and desktop signed in before the Trip
+- [`docs/adr`](docs/adr): architecture decisions
+- [`docs/itinerary.md`](docs/itinerary.md): gpt-6-astra's write-up of all four Itinerary options
+- [`GLOSSARY.md`](GLOSSARY.md): the domain language
 
-- **Dashboard**: the Worker's live log view in the Cloudflare dashboard. Use this for watching requests yourself.
-- **Terminal**: `vp dlx wrangler tail japan-trip-december-2026`, with `--format json` for output a script or agent can read. Wrangler isn't a dependency, so this downloads it and needs its own `wrangler login`. Use this when an agent needs to read the Worker's output.
+## Privacy
 
-The map needs the Detail tiles archive in the production R2 bucket. Before the first deploy, create the bucket with `vp exec cf r2 buckets create --name japan-trip-detail-tiles --location-hint apac`, then run `vp run build-map-tiles` and `vp run upload-tiles`. Upload again whenever you rebuild the extracts. Until the archive is in the bucket, every map shows its "can't load" placeholder ([#37](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/37)).
+The Itinerary and the docs are in git. The Schedule, Checklist, notes and bookings live only in the deployed Durable Object, never in commits ([ADR 0007](docs/adr/0007-one-schedule-created-from-option-1.md)). The build fails if the prerendered page holds an email address or loader data.
 
-Sign-in is Cloudflare Access, an email one-time PIN for one address. `src/server.ts` checks the assertion. Access is Worker-level: the team is `phillip-hirsch.cloudflareaccess.com`, the policy allows only phillip@350home.com, and the application and global sessions last one month. `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `ACCESS_ALLOWED_EMAIL` are text bindings in `cloudflare.config.ts`, not secrets. `ACCESS_AUD` is the Access application's AUD tag. It also appears in `worker.access.dev`. If the application is ever recreated, update both places, or the gate refuses every request ([#14](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/14), [ADR 0002](docs/adr/0002-cloudflare-access-instead-of-in-app-login.md)). Shortening a session also ends existing logins older than the new duration, and lengthening it again doesn't bring them back, so redo the [pre-trip routine](docs/pre-trip-routine.md) after any session change ([#22](https://github.com/phillip-hirsch/japan-trip-december-2026/issues/22)).
+## Contributing
 
-The repo is public. The Itinerary and these docs are in git. The schedule, checklist, notes, and bookings live in storage, not in commits ([ADR 0007](docs/adr/0007-one-schedule-created-from-option-1.md)).
+This is a personal project, and it doesn't accept outside contributions. Pull requests from outside contributors will be closed without review, and the issue tracker holds only the maintainer's own planning. You're welcome to fork it under the [license](LICENSE) and adapt it for your own trip.
 
-## Where to look
+## License
 
-- `src/routes`: `/`, `/schedule`, `/schedule/$date`, `/map`, `/checklist`
-- `src/trip`: one folder per service, plus what they share
-  - `domain`: types, calendar, limits and Schedule rules shared by browser and server
-  - `catalogue`: places, stations, rail lines and rail geometry
-  - `itinerary`: the Itinerary, Option 1
-  - `trip`: the Trip service, its runtime, server functions and tests
-  - `trip-store`: the Trip store Durable Object and Trip writes
-  - `schedule-store`: SQL queries and migrations
-  - `detail-tiles`, `location-links`: the Detail tiles archive and the location link resolver
-  - `client`: React Query, Drafts and route params
-- `src/access`: Access gate
-- `src/components`: UI, maps, tab bar, and sidebar
-- [`GLOSSARY.md`](GLOSSARY.md): glossary
-- [`docs/adr`](docs/adr): storage, Access, `cf` for dev and build, offline cold start, one schedule from Option 1
-- [`docs/itinerary.md`](docs/itinerary.md): gpt-6-astra's write-up of all four Options; Option 1 is the Itinerary
-- [`docs/pre-trip-routine.md`](docs/pre-trip-routine.md): get the iPhone and desktop logged in before the Trip
+[MIT](LICENSE) © 2026 Phillip Hirsch
+
+## Acknowledgments
+
+- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through [Protomaps](https://protomaps.com/)
+- Rail lines from 「国土数値情報（鉄道データ）」（国土交通省）, the national rail data of Japan's Ministry of Land, Infrastructure, Transport and Tourism, edited for this app
+- Headings in [Shippori Mincho](https://fonts.google.com/specimen/Shippori+Mincho)
