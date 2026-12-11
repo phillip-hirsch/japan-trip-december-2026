@@ -12,7 +12,7 @@ Four phases, in order. Spec: [issue #1](https://github.com/phillip-hirsch/japan-
 
 **Phase 3, bookings.** Not built. Activities, hotel details, stay edits, pins from map links, and a full-screen map.
 
-**Phase 4, offline.** In progress. The app installs to the iPhone Home Screen with its own name and icon. Pages link `public/manifest.webmanifest` with credentials, so the request carries the Access session. With no connection, the schedule, Today, the checklist and notes open from what the device kept. The map draws all of Japan offline from the Overview map, which ships with the app, with street detail wherever Phillip viewed it online.
+**Phase 4, offline.** Live. The app installs to the iPhone Home Screen with its own name and icon. Pages link `public/manifest.webmanifest` with credentials, so the request carries the Access session. With no connection, the schedule, Today, the checklist and notes open from what the device kept. The map draws all of Japan offline from the Overview map, which ships with the app, with street detail wherever Phillip viewed it online.
 
 ## Stack
 
