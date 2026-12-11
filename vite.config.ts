@@ -89,7 +89,7 @@ const config = defineConfig({
       },
       { name: 'repo', specifier: './tools/oxlint/repo/index.ts' },
     ],
-    ignorePatterns: [...agentToolingIgnores, 'worker-configuration.d.ts'],
+    ignorePatterns: agentToolingIgnores,
     rules: {
       ...effectLintRules,
       'vite-plus/prefer-vite-plus-imports': 'error',

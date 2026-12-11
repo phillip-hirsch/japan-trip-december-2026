@@ -6,5 +6,4 @@ export const generatedFiles = [
   'public/overview.pmtiles',
   'src/routeTree.gen.ts',
   'src/trip/catalogue/rail-geometry.json',
-  'worker-configuration.d.ts',
 ]
