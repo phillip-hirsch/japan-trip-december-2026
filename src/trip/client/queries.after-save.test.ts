@@ -124,7 +124,7 @@ const atHalfPast = tokyoTime('2026-12-14T20:30:00').toISOString().slice(0, 16)
  * and when each says it was last updated.
  */
 const openedOffline = async (queryClient: QueryClient) => {
-  loseConnection()
+  await loseConnection()
   vi.mocked(getScheduleSnapshot).mockImplementation(serverOutOfReach)
   vi.mocked(getSchedules).mockImplementation(serverOutOfReach)
   vi.mocked(getDay).mockImplementation(serverOutOfReach)
@@ -328,7 +328,7 @@ describe('the Schedule snapshot', () => {
       .mockResolvedValue(snapshot)
     const root = await openRoot(queryClient)
     await timePassesTo('2026-12-14T20:00:05')
-    loseConnection()
+    await loseConnection()
     vi.mocked(getDay).mockImplementation(serverOutOfReach)
 
     assert.deepStrictEqual(
@@ -358,7 +358,7 @@ describe('Home after a save', () => {
     answerHome(homeWithNote)
     await comeBackOnline()
     await settle()
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -390,7 +390,7 @@ describe('Home after a save', () => {
     await goOffline()
     await comeBackOnline()
     await settle()
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -469,7 +469,7 @@ describe('Home after a save', () => {
     void loadQuery(queryClient, homeQuery)
     answerHome(homeWithNote)
     await saveDayNote(dayNote, 'Tsukiji at dawn.')
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -496,7 +496,7 @@ describe('Home after a save', () => {
     answerHome(homeWithNote)
     vi.mocked(getHome).mockImplementationOnce(outOfReachAsAnotherRequestAnswers)
     await saveDayNote(dayNote, 'Tsukiji at dawn.')
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 
@@ -525,7 +525,7 @@ describe('Home after a save', () => {
     vi.mocked(getHome).mockRejectedValueOnce(new Error('Internal Server Error'))
     await saveDayNote(dayNote, 'Tsukiji at dawn.')
     await timePassesTo('2026-12-14T20:30:00')
-    loseConnection()
+    await loseConnection()
     vi.mocked(getHome).mockImplementation(serverOutOfReach)
     const app = await openHome(queryClient)
 

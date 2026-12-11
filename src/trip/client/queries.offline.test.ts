@@ -142,7 +142,7 @@ describe('the Schedule snapshot', () => {
     answerSnapshot(snapshot)
     vi.mocked(getScheduleMap).mockImplementation(serverOutOfReach)
     const app = await openApp()
-    loseConnection()
+    await loseConnection()
 
     assert.deepStrictEqual(
       await loadQuery(app.queryClient, scheduleMapQuery),
@@ -314,7 +314,7 @@ describe('a loader', () => {
     vi.mocked(getDay).mockImplementation(() => deferred<DayPage>().promise)
     const loading = loadQuery(app.queryClient, dayQuery(december(14)))
 
-    loseConnection()
+    await loseConnection()
     await act(async () => snapshot.resolve(snapshotWith('Onsen at 18:00.')))
 
     assert.strictEqual((await loading)?.day.note, 'Onsen at 18:00.')
@@ -323,6 +323,9 @@ describe('a loader', () => {
 
   it('answers with the stored Day when the app goes offline during a read of it already under way', async () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
+    vi.mocked(getDay).mockResolvedValue(
+      dayPage(december(14), 'Onsen at 18:00.'),
+    )
 
     // December 14 is shown, and retries a failed read as the app does.
     const app = await openEditor(() => {
@@ -345,7 +348,7 @@ describe('a loader', () => {
     })
     const loading = loadQuery(app.queryClient, dayQuery(december(14)))
 
-    loseConnection()
+    await loseConnection()
     failRead(new TypeError('Failed to fetch'))
 
     assert.strictEqual((await loading)?.day.note, 'Onsen at 18:00.')
@@ -357,7 +360,10 @@ describe('a loader', () => {
     const app = await openApp()
     answerDayOffline()
 
-    const page = await loadQuery(app.queryClient, dayQuery(december(14)))
+    // The failed read reports the app offline, which the open page shows.
+    const page = await act(() =>
+      loadQuery(app.queryClient, dayQuery(december(14))),
+    )
 
     assert.strictEqual(page?.day.note, 'Onsen at 18:00.')
     await app.close()

@@ -59,8 +59,12 @@ export const withClient = (
   ...children: Array<ReactNode>
 ) => createElement(QueryClientProvider, { client: queryClient }, ...children)
 
-/** The network drops. The browser and the transport both report it offline. */
-export const loseConnection = () => {
-  onlineManager.setOnline(false)
-  reportConnection(offline)
-}
+/**
+ * The network drops. The browser and the transport both report it offline,
+ * inside `act`, since a page that is showing re-renders.
+ */
+export const loseConnection = () =>
+  act(async () => {
+    onlineManager.setOnline(false)
+    reportConnection(offline)
+  })

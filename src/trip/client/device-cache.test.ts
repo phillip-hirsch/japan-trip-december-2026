@@ -160,7 +160,7 @@ describe('what the device keeps', () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
     await (await openApp()).close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.deepStrictEqual(
@@ -182,7 +182,7 @@ describe('what the device keeps', () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
     const october = await openApp()
 
-    loseConnection()
+    await loseConnection()
     await act(() =>
       vi.advanceTimersByTimeAsync(
         tokyoTime('2026-12-20T23:30:00').getTime() - Date.now(),
@@ -205,7 +205,7 @@ describe('what the device keeps', () => {
       await openApp({ serverRendered: serverRenderedWith('Arrive at Haneda.') })
     ).close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(await dayNoteOffline(app), 'Arrive at Haneda.')
@@ -227,7 +227,7 @@ describe('what the device keeps', () => {
       serverRendered: serverRenderedWith('Onsen moved to 20:00.'),
     })
 
-    loseConnection()
+    await loseConnection()
     const whileOpen = await dayNoteOffline(rendered)
     await rendered.close()
     const reopened = await openApp()
@@ -254,7 +254,7 @@ describe('what the device keeps', () => {
     await settle()
     await shown.close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(await dayNoteOffline(app), 'Onsen at 18:00.')
@@ -277,7 +277,7 @@ describe('what the device keeps', () => {
     await loadQuery(earlier.queryClient, schedulesQuery)
     await earlier.close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(await dayNoteOffline(app), 'Onsen moved to 20:00.')
@@ -306,7 +306,7 @@ describe('what the device keeps', () => {
     await reading
     await earlier.close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(await dayNoteOffline(app), 'Onsen moved to 20:00.')
@@ -326,7 +326,7 @@ describe('what the device keeps', () => {
       })
     ).close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(await dayNoteOffline(app), 'Onsen moved to 20:00.')
@@ -337,7 +337,7 @@ describe('what the device keeps', () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
     await (await openApp({ version: 1 })).close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp({ version: 2 })
 
     assert.strictEqual(
@@ -351,7 +351,7 @@ describe('what the device keeps', () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
     await (await openApp({ version: 1 })).close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(
@@ -365,7 +365,7 @@ describe('what the device keeps', () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
     await (await openApp({ version: 2 })).close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(
@@ -379,7 +379,7 @@ describe('what the device keeps', () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
     await (await openApp({ version: 3 })).close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(
@@ -393,7 +393,7 @@ describe('what the device keeps', () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
     await (await openApp({ version: 4 })).close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp()
 
     assert.strictEqual(
@@ -416,7 +416,7 @@ describe('what the device keeps', () => {
     await loadQuery(older.queryClient, schedulesQuery)
     await older.close()
 
-    loseConnection()
+    await loseConnection()
     const app = await openApp({ version: 2 })
 
     assert.strictEqual(await dayNoteOffline(app), 'Onsen moved to 20:00.')
