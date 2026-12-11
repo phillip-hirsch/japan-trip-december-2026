@@ -194,6 +194,7 @@ overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vitest@*: 5.1.2
   tsrs: 7.1.0-rc.2
+  '@vitejs/plugin-react>oxc-transform-react:peer': '*'
 
 patchedDependencies:
   oxlint@1.97.0: b29b831560746c7080af205dfe6fa8c00d20e17213064750b642944756f22690
@@ -2247,7 +2248,7 @@ packages:
     peerDependencies:
       '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
       babel-plugin-react-compiler: ^1.0.0
-      oxc-transform-react: '>=0.152.0 <0.157.0'
+      oxc-transform-react: '*'
       vite: ^8.0.0
     peerDependenciesMeta:
       '@rolldown/plugin-babel':

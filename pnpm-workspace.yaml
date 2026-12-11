@@ -17,10 +17,8 @@ overrides:
   vitest@*: 'catalog:'
   # vite-plus-core pins tsrs 7.1.0-rc.1; @effect/tsgo 0.76.2 only patches rc.2
   tsrs: 7.1.0-rc.2
-peerDependencyRules:
-  allowedVersions:
-    vite-plus: '*'
-    '@vitejs/plugin-react>oxc-transform-react': '*'
+  # @vitejs/plugin-react 6.3.1 declares oxc-transform-react >=0.152.0 <0.157.0; the project uses 0.158
+  '@vitejs/plugin-react>oxc-transform-react:peer': '*'
 allowedDeprecatedVersions:
   # wrangler > cloudflare > formdata-node@4 pulls in this polyfill; Node has DOMException natively
   node-domexception: '1.0.0'
