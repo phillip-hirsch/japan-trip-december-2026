@@ -30,11 +30,11 @@ const loadConverter = async () => {
   const cfConfig = import.meta.resolve('cf/config')
 
   const module: {
-    readonly loadAndParseConfig: (path: string) => Promise<{
-      readonly result:
-        | { readonly success: true; readonly data: ParsedConfig }
-        | { readonly success: false; readonly error: Error }
-    }>
+    // Throws a ConfigValidationError, naming the file, when the config is invalid.
+    readonly loadAndParseConfig: (
+      path: string,
+      ctx: { readonly isPreview: boolean; readonly mode: string | undefined },
+    ) => Promise<{ readonly config: ParsedConfig }>
     readonly convertToWranglerConfig: (config: ParsedConfig) => JsonObject
   } = await import(
     new URL('../../@cloudflare/config/dist/index.mjs', cfConfig).href
@@ -50,11 +50,10 @@ const loadConverter = async () => {
 
 const { loadAndParseConfig, convertToWranglerConfig } = await loadConverter()
 
-const { result } = await loadAndParseConfig('cloudflare.config.ts')
-
-if (!result.success) {
-  throw new Error('cloudflare.config.ts is invalid', { cause: result.error })
-}
+const { config: parsed } = await loadAndParseConfig('cloudflare.config.ts', {
+  isPreview: false,
+  mode: undefined,
+})
 
 const isObject = (value: Json | undefined): value is JsonObject =>
   Predicate.isObject(value)
@@ -87,7 +86,7 @@ const withoutOwnScriptName = (config: JsonObject): JsonObject => {
   }
 }
 
-const expected = withoutOwnScriptName(convertToWranglerConfig(result.data))
+const expected = withoutOwnScriptName(convertToWranglerConfig(parsed))
 
 // wrangler.jsonc as Wrangler parsed it. Its RawConfig type has no index
 // signature, so it can't be read as a JsonObject without this check.
