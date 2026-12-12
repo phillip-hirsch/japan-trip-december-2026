@@ -209,7 +209,6 @@ export const stayQueries = (sql: SqlClient.SqlClient) => {
 
   const deleteFrom = (
     table: string,
-    column: string,
     scheduleId: ScheduleId,
     ids: ReadonlyArray<string>,
   ) =>
@@ -217,7 +216,7 @@ export const stayQueries = (sql: SqlClient.SqlClient) => {
       ? Effect.void
       : sql`
           DELETE FROM ${sql(table)}
-          WHERE scheduleId = ${scheduleId} AND ${sql.in(column, ids)}
+          WHERE scheduleId = ${scheduleId} AND ${sql.in('id', ids)}
         `
 
   return {
@@ -235,17 +234,16 @@ export const stayQueries = (sql: SqlClient.SqlClient) => {
     ) => updateHotelDetails({ scheduleId, stayId, ...hotelColumnsOf(details) }),
 
     /**
-     * Saves an applied Stay edit. It deletes the Stays, Moves, Verify claims
-     * and Ticks the edit drops, then writes the ones it keeps.
+     * Saves an applied Stay edit. It deletes the Stays, Moves and Verify
+     * claims the edit drops, then writes the ones it keeps.
      */
     saveStayEdit: Effect.fnUntraced(function* (
       scheduleId: ScheduleId,
       { dropped, ...kept }: AppliedStayEdit,
     ) {
-      yield* deleteFrom('checklistTicks', 'itemId', scheduleId, dropped.ticks)
-      yield* deleteFrom('stays', 'id', scheduleId, dropped.stays)
-      yield* deleteFrom('moves', 'id', scheduleId, dropped.moves)
-      yield* deleteFrom('verifyClaims', 'id', scheduleId, dropped.verifyClaims)
+      yield* deleteFrom('stays', scheduleId, dropped.stays)
+      yield* deleteFrom('moves', scheduleId, dropped.moves)
+      yield* deleteFrom('verifyClaims', scheduleId, dropped.verifyClaims)
       yield* writeStayChanges(scheduleId, kept, upserting)
     }),
   }

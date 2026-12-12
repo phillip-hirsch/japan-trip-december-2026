@@ -262,16 +262,13 @@ export type StayChanges = Pick<ScheduleCopy, 'stays' | 'moves' | 'verifyClaims'>
 
 /**
  * A Stay edit as applied. It holds the Stays, Moves and Verify claims the
- * Schedule keeps, each under the id it already had, and the ids it drops. A
- * Tick is stored under the id of the Stay, Move or Verify claim whose
- * Checklist item it marks, so the dropped Ticks are the dropped ids.
+ * Schedule keeps, each under the id it already had, and the ids it drops.
  */
 export interface AppliedStayEdit extends StayChanges {
   readonly dropped: {
     readonly stays: ReadonlyArray<string>
     readonly moves: ReadonlyArray<string>
     readonly verifyClaims: ReadonlyArray<string>
-    readonly ticks: ReadonlyArray<string>
   }
 }
 
@@ -531,19 +528,14 @@ export const applyStayEdit = Effect.fnUntraced(function* (
     )
   }
 
-  const dropped = {
-    stays: droppedIds(copy.stays, stays),
-    moves: droppedIds(copy.moves, moves),
-    verifyClaims: droppedIds(copy.verifyClaims, verifyClaims),
-  }
-
   return {
     stays,
     moves,
     verifyClaims,
     dropped: {
-      ...dropped,
-      ticks: [...dropped.stays, ...dropped.moves, ...dropped.verifyClaims],
+      stays: droppedIds(copy.stays, stays),
+      moves: droppedIds(copy.moves, moves),
+      verifyClaims: droppedIds(copy.verifyClaims, verifyClaims),
     },
   }
 })

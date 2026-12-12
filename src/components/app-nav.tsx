@@ -1,11 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { LinkProps } from '@tanstack/react-router'
-import {
-  CalendarDaysIcon,
-  HouseIcon,
-  ListChecksIcon,
-  MapIcon,
-} from 'lucide-react'
+import { CalendarDaysIcon, HouseIcon, MapIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 import { DisplayJa } from '@/components/display-ja'
@@ -38,14 +33,7 @@ const schedule: NavEntry = {
 
 const map: NavEntry = { to: '/map', label: 'Map', icon: MapIcon, exact: false }
 
-const checklist: NavEntry = {
-  to: '/checklist',
-  label: 'Checklist',
-  icon: ListChecksIcon,
-  exact: false,
-}
-
-const entries: ReadonlyArray<NavEntry> = [home, schedule, map, checklist]
+const entries: ReadonlyArray<NavEntry> = [home, schedule, map]
 
 /**
  * Link props that mark an entry's pages with data-active, which the sidebar's

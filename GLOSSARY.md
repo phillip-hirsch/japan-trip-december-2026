@@ -51,7 +51,7 @@ Phillip's one plain-text note about the whole Trip, shown on the Schedule page.
 _Avoid_: general note, global note
 
 **Schedule snapshot**:
-The Schedule, Trip note, all 15 Day pages, Checklist and map read together. The phone also keeps Home for the server’s Tokyo date, so it opens offline even if you started on another page.
+The Schedule, Trip note, all 15 Day pages and map read together. The phone also keeps Home for the server’s Tokyo date, so it opens offline even if you started on another page.
 
 **Day page**:
 A Day of the Schedule on its own page at /schedule/$date: the Day's source description and Day trips, its Activities, its Day note, Tonight's hotel and the Next Move.
@@ -120,26 +120,6 @@ _Avoid_: the knife shop
 **Verify claim**:
 A time-sensitive statement in the Schedule, from the Itinerary, that should be confirmed before relying on it, such as Shigeharu's opening days.
 _Avoid_: caveat, warning
-
-**Checklist**:
-The things to book or confirm for the Schedule: mostly derived from its Stays, Moves, Anchors and Verify claims, plus Phillip's own.
-_Avoid_: todo list, tasks
-
-**Checklist item**:
-One thing on the Checklist. "Item" alone always means a Checklist item, never an Activity.
-_Avoid_: task, todo
-
-**Own Checklist item**:
-A Checklist item Phillip writes himself, with an optional Reminder date.
-_Avoid_: custom item, personal task
-
-**Reminder date**:
-The date a Checklist item becomes worth doing, such as one month before a train Move, when seat reservations roughly open. It is only shown: nothing is ever sent.
-_Avoid_: due date, deadline, notification
-
-**Tick**:
-Phillip's mark that a Checklist item is done.
-_Avoid_: checkmark, completion
 
 **Draft**:
 What Phillip has typed but not yet saved, kept on his device until its save succeeds, and restored marked "not saved" if it never did. Only his Save or Retry sends it.

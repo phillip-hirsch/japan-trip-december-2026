@@ -4,28 +4,18 @@ import { vi } from 'vite-plus/test'
 import { act } from 'react'
 
 import { useNewActivity } from '@/components/activities'
-import { useNewChecklistItem, useTick } from '@/components/checklist'
 import { addVerb, useEditorFrame } from '@/components/editor-frame'
 import { useDayNote } from '@/components/notes'
 import {
   AddActivityOutcome,
-  ChecklistItem,
   IsoDate,
-  TickOwnChecklistItemOutcome,
   WriteDayNoteOutcome,
 } from '@/trip/domain/domain'
 import { deferred, openEditor, startSaving } from '@/trip/client/editor-testing'
-import {
-  addActivity,
-  tickOwnChecklistItem,
-  writeDayNote,
-} from '@/trip/trip/trip.functions'
+import { addActivity, writeDayNote } from '@/trip/trip/trip.functions'
 
 vi.mock('@/trip/trip/trip.functions', () => ({
   addActivity: vi.fn(),
-  addOwnChecklistItem: vi.fn(),
-  tickChecklistItem: vi.fn(),
-  tickOwnChecklistItem: vi.fn(),
   writeDayNote: vi.fn(),
 }))
 
@@ -253,86 +243,6 @@ describe('the editor frame of a new Activity', () => {
     assert.deepStrictEqual(
       { view: shown.view, busy: shown.busy, justSaved: shown.justSaved },
       { view: 'summary', busy: false, justSaved: true },
-    )
-    await editor.close()
-  })
-})
-
-describe('the editor frame of a new own Checklist item', () => {
-  const openNewItemFrame = () =>
-    openEditor(() => {
-      const field = useNewChecklistItem()
-
-      return {
-        field,
-        frame: useEditorFrame(field, { verb: addVerb, form: 'always' }),
-      }
-    }, {})
-
-  it('keeps the form open, unfocused, with nothing to discard until something is typed', async () => {
-    localStorage.clear()
-    const editor = await openNewItemFrame()
-
-    const { view, submitLabel, discardLabel, autoFocus } = editor.field().frame
-    assert.deepStrictEqual(
-      { view, submitLabel, discardLabel, autoFocus },
-      {
-        view: 'form',
-        submitLabel: 'Add',
-        discardLabel: undefined,
-        autoFocus: false,
-      },
-    )
-
-    await act(async () =>
-      editor
-        .field()
-        .field.change({ ...editor.field().field.value, text: 'Buy a JR Pass' }),
-    )
-    assert.strictEqual(editor.field().frame.discardLabel, 'Cancel')
-    await editor.close()
-  })
-})
-
-describe('the editor frame of a Tick', () => {
-  const item = ChecklistItem.cases.Own.make({
-    id: 'item-jr-pass',
-    ticked: false,
-    text: 'Buy a JR Pass',
-  })
-
-  it('holds the Tick busy while it is on its way, then says why it wasn’t saved', async () => {
-    const answer = deferred<TickOwnChecklistItemOutcome>()
-    vi.mocked(tickOwnChecklistItem).mockReturnValue(answer.promise)
-
-    const editor = await openEditor(() => {
-      const field = useTick({ item })
-
-      return { field, frame: useEditorFrame(field) }
-    }, {})
-
-    const { finished } = await startSaving(() =>
-      editor.field().field.send(true),
-    )
-
-    assert.isTrue(editor.field().frame.busy)
-
-    await act(async () => {
-      answer.resolve(
-        TickOwnChecklistItemOutcome.cases.ChecklistItemNotFound.make({
-          itemId: 'item-jr-pass',
-        }),
-      )
-      await finished
-    })
-    const { busy, problem } = editor.field().frame
-    assert.deepStrictEqual(
-      { busy, problem },
-      {
-        busy: false,
-        problem:
-          'This item is no longer on your Checklist, perhaps removed on another device.',
-      },
     )
     await editor.close()
   })

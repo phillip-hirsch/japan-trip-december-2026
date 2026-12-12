@@ -22,7 +22,6 @@ import {
   testQueryClient,
 } from '@/trip/client/hook-testing'
 import {
-  checklistQuery,
   dayQuery,
   homeQuery,
   loadQuery,
@@ -155,10 +154,6 @@ describe('the Schedule snapshot', () => {
             assert.deepStrictEqual(
               await loadQuery(queryClient, dayQuery(december(12))),
               tonight,
-            )
-            assert.deepStrictEqual(
-              await loadQuery(queryClient, checklistQuery),
-              snapshot.checklist,
             )
             assert.deepStrictEqual(
               await loadQuery(queryClient, scheduleMapQuery),

@@ -32,7 +32,6 @@ export const snapshotWith = (dayNote: string): ScheduleSnapshot => {
       tripNote: 'Pack light.',
     },
     days,
-    checklist: { items: [] },
     map: {
       bases: [],
       trainMoves: [],

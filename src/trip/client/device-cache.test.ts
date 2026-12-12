@@ -389,7 +389,7 @@ describe('what the device keeps', () => {
     await app.close()
   })
 
-  it('discards what the app kept while each Day page and the Checklist still named their Schedule', async () => {
+  it('discards what the app kept while each Day page still named its Schedule', async () => {
     answerSnapshot(snapshotWith('Onsen at 18:00.'))
     await (await openApp({ version: 4 })).close()
 
@@ -400,6 +400,20 @@ describe('what the device keeps', () => {
       await outcomeOf(loadQuery(app.queryClient, dayQuery(december(14)))),
       'failed',
     )
+    await app.close()
+  })
+
+  it('opens version 6 offline pages after the upgrade, leaving out the Checklist', async () => {
+    answerSnapshot(snapshotWith('Onsen at 18:00.'))
+    const previous = await openApp({ version: 6 })
+    previous.queryClient.setQueryData(['checklist'], { items: [] })
+    await previous.close()
+
+    await loseConnection()
+    const app = await openApp({ version: 7 })
+
+    assert.strictEqual(await dayNoteOffline(app), 'Onsen at 18:00.')
+    assert.isUndefined(app.queryClient.getQueryData(['checklist']))
     await app.close()
   })
 

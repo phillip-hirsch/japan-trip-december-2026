@@ -16,7 +16,6 @@ import { stayForNight } from '@/trip/domain/schedule-copy'
 import type { ScheduleCopy } from '@/trip/domain/schedule-copy'
 import { scheduleStore } from '@/trip/schedule-store/schedule-store'
 import type { ScheduleStore } from '@/trip/schedule-store/schedule-store'
-import { checklistIn } from '@/trip/trip/Trip.checklist'
 import { currentIn } from '@/trip/trip/Trip.guards'
 import { mapOf } from '@/trip/trip/Trip.itinerary'
 import {
@@ -170,7 +169,6 @@ export const scheduleMethods = Effect.sync(() => {
     return yield* store.transaction(
       Effect.gen(function* () {
         const { schedules, storedCurrent } = yield* schedulesIn(store)
-        const checklist = yield* checklistIn(store, storedCurrent)
 
         return {
           readAt: DateTime.formatIso(yield* DateTime.now),
@@ -178,7 +176,6 @@ export const scheduleMethods = Effect.sync(() => {
           days: schedules.current.days.map((day) =>
             dayPageFor(schedules.current, day),
           ),
-          checklist,
           map: scheduleMapOf(storedCurrent.copy),
         } satisfies ScheduleSnapshot
       }),

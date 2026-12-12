@@ -78,7 +78,7 @@ export function StayBaseField(props: Omit<StayEditorProps, 'stays'>) {
               />
               <p id={hintId} className="text-sm text-muted-foreground">
                 The Stay loses its highlights, and the Moves on either side lose
-                their travel time. Its hotel details, note and ticks stay.
+                their travel time. Its hotel details and note stay.
               </p>
             </fieldset>
           )}

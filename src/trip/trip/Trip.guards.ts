@@ -5,16 +5,11 @@ import type { Schema } from 'effect'
 
 import {
   ActivityTitleInvalid,
-  ChecklistTextInvalid,
   NoteTooLong,
   StayNotFound,
 } from '@/trip/domain/domain'
 import type { OperationId, ScheduleId } from '@/trip/domain/domain'
-import {
-  activityTitleMaxLength,
-  checklistTextMaxLength,
-  noteMaxLength,
-} from '@/trip/domain/limits'
+import { activityTitleMaxLength, noteMaxLength } from '@/trip/domain/limits'
 import { scheduleStore } from '@/trip/schedule-store/schedule-store'
 import type { ScheduleStore } from '@/trip/schedule-store/schedule-store'
 
@@ -95,14 +90,9 @@ export const scheduleWrite = <A, E, R>(
     ),
   )
 
-/**
- * The same for a write to the Trip itself, such as the Trip note or an own
- * Checklist item, which belongs to no Schedule.
- */
-export const tripWrite = <A, E, R>(
-  { recorded }: { readonly recorded?: Recorded<A> },
-  write: Write<A, E, R>,
-) => storeWrite(recorded, write)
+/** The Trip note belongs to the Trip itself, outside the Schedule. */
+export const tripWrite = <A, E, R>(write: Write<A, E, R>) =>
+  storeWrite(undefined, write)
 
 /** The Schedule, with its copy. Store start creates it, so it is always there. */
 export const currentIn = (store: ScheduleStore) =>
@@ -123,28 +113,12 @@ export const requireNoteLength = (note: string) =>
     ? Effect.fail(new NoteTooLong({ maxLength: noteMaxLength }))
     : Effect.void
 
-const requireText = <E>(
-  text: string,
-  maxLength: number,
-  invalid: (maxLength: number) => E,
-) => {
-  const trimmed = text.trim()
+export const requireActivityTitle = (title: string) => {
+  const trimmed = title.trim()
 
-  return trimmed === '' || trimmed.length > maxLength
-    ? Effect.fail(invalid(maxLength))
+  return trimmed === '' || trimmed.length > activityTitleMaxLength
+    ? Effect.fail(
+        new ActivityTitleInvalid({ maxLength: activityTitleMaxLength }),
+      )
     : Effect.succeed(trimmed)
 }
-
-export const requireChecklistText = (text: string) =>
-  requireText(
-    text,
-    checklistTextMaxLength,
-    (maxLength) => new ChecklistTextInvalid({ maxLength }),
-  )
-
-export const requireActivityTitle = (title: string) =>
-  requireText(
-    title,
-    activityTitleMaxLength,
-    (maxLength) => new ActivityTitleInvalid({ maxLength }),
-  )

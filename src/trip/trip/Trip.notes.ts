@@ -46,7 +46,7 @@ const writeTripNote = Effect.fn('Trip.writeTripNote')(function* ({
   note,
 }: WriteTripNote) {
   yield* requireNoteLength(note)
-  yield* tripWrite({}, (store) => store.writeTripNote(note))
+  yield* tripWrite((store) => store.writeTripNote(note))
 })
 
 /** The Day, Stay and Trip note writes. */

@@ -8,11 +8,7 @@ import type {
   ActivityNotFound,
   ActivityTitleInvalid,
   AddActivity,
-  AddOwnChecklistItem,
   ChangeStayBase,
-  Checklist,
-  ChecklistItemNotFound,
-  ChecklistTextInvalid,
   Coordinates,
   CoordinatesOutsideJapan,
   DayNotFound,
@@ -31,9 +27,7 @@ import type {
   MoveStayBoundary,
   NoCoordinatesInLink,
   NoteTooLong,
-  OwnChecklistItemAdded,
   RemoveActivity,
-  RemoveOwnChecklistItem,
   ResolveLocationLink,
   ScheduleMap,
   Schedules,
@@ -42,8 +36,6 @@ import type {
   SplitStay,
   StayNotFound,
   StaysEdited,
-  TickChecklistItem,
-  TickOwnChecklistItem,
   TileCoordinates,
   WriteDayNote,
   WriteHotelDetails,
@@ -93,7 +85,7 @@ export interface TripContract {
    * as one transaction so they never come from two moments.
    */
   readonly schedules: Effect.Effect<Schedules, never, SqlClient.SqlClient>
-  /** Reads the Schedule, Trip note, Day pages, Checklist and map in one transaction. */
+  /** Reads the Schedule, Trip note, Day pages and map in one transaction. */
   readonly scheduleSnapshot: Effect.Effect<
     ScheduleSnapshot,
     never,
@@ -130,19 +122,18 @@ export interface TripContract {
     input: WriteHotelDetails,
   ): Effect.Effect<void, StayNotFound | HotelDetailTooLong, SqlClient.SqlClient>
   /**
-   * Splits a Stay at a date after its check-in and before its check-out, as a Stay edit. The Stay keeps its id, Hotel
-   * details, Stay note, highlights and ticks for the nights before the
-   * date. A new Stay in the same Base takes the rest with nothing recorded,
-   * joined to it by a new local Move, which derives no Checklist item.
+   * Splits a Stay between check-in and check-out. The earlier part keeps
+   * the Stay's id, Hotel details, Stay note and highlights. A new Stay in
+   * the same Base takes the remaining nights with nothing recorded.
+   * A new local Move joins the two Stays.
    *
    * Fails with StayNotFound when the Schedule has no Stay with the id, and
    * with HardRuleBroken naming a Stay without nights for a date outside it.
    * Otherwise fails as every Stay edit does. The operation id makes a retry
    * return the first result.
    *
-   * Every Stay edit runs as one transaction on the Schedule. Each
-   * Stay or Move the edit doesn't remove keeps its id, Hotel details, Stay
-   * note and ticks. Each one it removes loses its Checklist item and tick.
+   * Every Stay edit runs as one transaction on the Schedule. Stays and
+   * Moves keep their ids. Stays also keep their Hotel details and notes.
    * Verify claims follow their Stays. It returns the Schedule as edited,
    * with its Anchor warnings, which never block the edit. It fails with
    * HardRuleBroken for the first Hard rule it would break. A refused edit
@@ -156,10 +147,10 @@ export interface TripContract {
     SqlClient.SqlClient
   >
   /**
-   * Merges two adjacent Stays in one Base, as a Stay edit. The earlier Stay keeps its id, Hotel details, Stay note and ticks,
-   * takes the later one's nights and highlights, and the Verify claims
-   * follow it. The later Stay, its Checklist item and tick, and the Move
-   * between them are removed.
+   * Merges two adjacent Stays in one Base. The earlier Stay keeps its id,
+   * Hotel details and Stay note. It takes the later Stay's nights,
+   * highlights and Verify claims. The later Stay and the Move between
+   * them are removed.
    *
    * Fails with StayNotFound when the Schedule has no Stay with either id,
    * and with HardRuleBroken when the Stays aren't adjacent or are in
@@ -195,7 +186,7 @@ export interface TripContract {
   >
   /**
    * Changes the Base of a Stay to a place in the catalogue, as a Stay edit, which splitStay describes. The Stay keeps
-   * its id, Hotel details, Stay note and ticks, but loses its highlights,
+   * its id, Hotel details and Stay note, but loses its highlights,
    * which described the old Base. The Moves on either side keep their mode
    * and lose their rail sections and duration, so their travel time is
    * unknown. Changing a Base to the place it already is changes nothing.
@@ -218,42 +209,6 @@ export interface TripContract {
   writeTripNote(
     input: WriteTripNote,
   ): Effect.Effect<void, NoteTooLong, SqlClient.SqlClient>
-  /**
-   * The Checklist, derived from the current Schedule as it is now, with
-   * Phillip's own items, read as one transaction.
-   */
-  readonly checklist: Effect.Effect<Checklist, never, SqlClient.SqlClient>
-  /**
-   * Sets the tick on an item derived from the Schedule, to true or false;
-   * setting it again changes nothing. ChecklistItemNotFound when nothing in
-   * it derives an item with the id. A refused write writes nothing.
-   */
-  tickChecklistItem(
-    input: TickChecklistItem,
-  ): Effect.Effect<void, ChecklistItemNotFound, SqlClient.SqlClient>
-  /**
-   * Adds one of Phillip's own Checklist items, its text trimmed, as one
-   * transaction that also records the operation id with its result.
-   * Repeating the operation id returns that result and writes nothing.
-   * ChecklistTextInvalid for blank text or text past 500 characters.
-   */
-  addOwnChecklistItem(
-    input: AddOwnChecklistItem,
-  ): Effect.Effect<
-    OwnChecklistItemAdded,
-    ChecklistTextInvalid,
-    SqlClient.SqlClient
-  >
-  tickOwnChecklistItem(
-    input: TickOwnChecklistItem,
-  ): Effect.Effect<void, ChecklistItemNotFound, SqlClient.SqlClient>
-  /**
-   * Removes one of Phillip's own Checklist items; removing one already gone
-   * changes nothing, so a retry succeeds.
-   */
-  removeOwnChecklistItem(
-    input: RemoveOwnChecklistItem,
-  ): Effect.Effect<void, never, SqlClient.SqlClient>
   /**
    * Adds an Activity on a Day, its title trimmed, as
    * one transaction that also records the operation id with its result.

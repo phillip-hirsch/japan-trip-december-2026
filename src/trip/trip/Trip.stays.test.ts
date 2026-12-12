@@ -10,13 +10,11 @@ import type {
 } from '@/trip/domain/domain'
 import { option1 } from '@/trip/itinerary/option-1'
 import {
-  checklistItems,
   currentSchedule,
   operation,
   stayIdAt,
   storage,
   storageStartingFrom,
-  tick,
   testTrip,
 } from '@/trip/trip/testing'
 import { Trip } from '@/trip/trip/Trip'
@@ -113,17 +111,12 @@ const moveIdOn = (schedule: ScheduleDetail, date: IsoDate) =>
 
 describe('Stay edits', () => {
   it.effect(
-    'drop the Checklist items and ticks of the Stay and Move they remove, keeping the ticks of the rest',
+    'merge the Stays and their Verify claims after a Base change, keeping the onward Move',
     () =>
       Effect.gen(function* () {
         const before = yield* currentSchedule
         const [kyotoId, kanazawaId] = [stayIdAt(before, 1), stayIdAt(before, 2)]
-        const into = moveIdOn(before, december(13))
         const outOf = moveIdOn(before, december(17))
-
-        for (const itemId of [kyotoId, kanazawaId, into, outOf]) {
-          yield* tick(itemId)
-        }
 
         yield* Trip.use((trip) =>
           trip.changeStayBase({
@@ -156,11 +149,10 @@ describe('Stay edits', () => {
           ...(before.stays[2]?.verifyClaims ?? []),
         ])
 
-        const ticked = (yield* checklistItems)
-          .filter((item) => item.ticked)
-          .map((item) => item.id)
-
-        assert.sameMembers(ticked, [kyotoId, outOf])
+        assert.strictEqual(stayIdAt(schedule, 1), kyotoId)
+        assert.strictEqual(moveIdOn(schedule, december(13)), '')
+        assert.strictEqual(moveIdOn(schedule, december(17)), outOf)
+        assert.deepStrictEqual(yield* currentSchedule, schedule)
       }).pipe(Effect.provide([testTrip, storage])),
   )
 })

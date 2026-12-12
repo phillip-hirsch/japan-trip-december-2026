@@ -36,7 +36,6 @@ import { useLastUpdated } from '@/trip/client/last-updated'
 import { queryDefaults } from '@/trip/client/query-client'
 import type { ScreenQuery } from '@/trip/client/last-updated'
 import {
-  checklistQuery,
   dayQuery,
   homeQuery,
   loadQuery,
@@ -58,7 +57,6 @@ import {
 } from '@/trip/trip/trip.functions'
 
 vi.mock('@/trip/trip/trip.functions', () => ({
-  getChecklist: vi.fn(),
   getDay: vi.fn(),
   getHome: vi.fn(),
   getSchedules: vi.fn(),
@@ -120,7 +118,7 @@ const atEight = tokyoTime('2026-12-14T20:00:00').toISOString().slice(0, 16)
 const atHalfPast = tokyoTime('2026-12-14T20:30:00').toISOString().slice(0, 16)
 
 /**
- * What the Schedule page, every Day page and the Checklist open with offline,
+ * What the Schedule page and every Day page open with offline,
  * and when each says it was last updated.
  */
 const openedOffline = async (queryClient: QueryClient) => {
@@ -133,23 +131,17 @@ const openedOffline = async (queryClient: QueryClient) => {
   return {
     schedules: await loadQuery(queryClient, schedulesQuery),
     days: await Promise.all(days.map((day) => loadQuery(queryClient, day))),
-    checklist: await loadQuery(queryClient, checklistQuery),
-    updated: await lastUpdated(queryClient, [
-      schedulesQuery,
-      ...days,
-      checklistQuery,
-    ]),
+    updated: await lastUpdated(queryClient, [schedulesQuery, ...days]),
   }
 }
 
 const expectedOffline = (
-  { schedules, days, checklist }: ScheduleSnapshot,
+  { schedules, days }: ScheduleSnapshot,
   at: string,
 ) => ({
   schedules,
   days: [...days],
-  checklist,
-  updated: tripDates.map(() => at).concat(at, at),
+  updated: tripDates.map(() => at).concat(at),
 })
 
 describe('the screens a save affects', () => {

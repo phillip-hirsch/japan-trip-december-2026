@@ -184,11 +184,3 @@ export const tonightsHotel = (date: IsoDate) =>
     Trip.use((trip) => trip.day(date)),
     (page) => page.tonight?.hotel,
   )
-
-export const checklistItems = Effect.map(
-  Trip.use((trip) => trip.checklist),
-  ({ items }) => items,
-)
-
-export const tick = (itemId: string, ticked = true) =>
-  Trip.use((trip) => trip.tickChecklistItem({ itemId, ticked }))

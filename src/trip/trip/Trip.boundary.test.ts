@@ -3,7 +3,6 @@ import { Effect } from 'effect'
 
 import {
   AnchorWarning,
-  ChecklistItem,
   december,
   HardRule,
   HardRuleBroken,
@@ -82,7 +81,7 @@ describe('Trip.moveStayBoundary', () => {
   )
 
   it.effect(
-    "keeps both Stays' ids, Hotel details, Stay notes, highlights, Verify claims and ticks",
+    "keeps both Stays' ids, Hotel details, Stay notes, highlights and Verify claims",
     () =>
       Effect.gen(function* () {
         const before = yield* currentSchedule
@@ -94,9 +93,6 @@ describe('Trip.moveStayBoundary', () => {
           Effect.all([
             trip.writeHotelDetails({ stayId: kanazawaId, details }),
             trip.writeStayNote({ stayId: kyotoId, note: 'Uji' }),
-            ...[kyotoId, kanazawaId, moveId].map((itemId) =>
-              trip.tickChecklistItem({ itemId, ticked: true }),
-            ),
           ]),
         )
         const edited = yield* currentSchedule
@@ -118,32 +114,6 @@ describe('Trip.moveStayBoundary', () => {
           Hotel.cases.Recorded.make(details),
         )
         assert.strictEqual(schedule.days[8]?.move?.id, moveId)
-
-        const ticked = (yield* Trip.use((trip) => trip.checklist)).items
-          .filter((item) => item.ticked)
-          .map((item) => item.id)
-
-        assert.sameMembers(ticked, [kyotoId, kanazawaId, moveId])
-      }).pipe(Effect.provide([testTrip, storage])),
-  )
-
-  it.effect(
-    "moves the train Move's Reserve seats reminder to a month before its new date",
-    () =>
-      Effect.gen(function* () {
-        const moveId = (yield* currentSchedule).days[7]?.move?.id ?? ''
-        yield* moveCheckOut(1, december(11))
-
-        const item = (yield* Trip.use((trip) => trip.checklist)).items.find(
-          ({ id }) => id === moveId,
-        )
-
-        assert.deepStrictEqual(
-          item !== undefined && ChecklistItem.guards.ReserveSeats(item)
-            ? item.reminderDate
-            : undefined,
-          '2026-11-11',
-        )
       }).pipe(Effect.provide([testTrip, storage])),
   )
 

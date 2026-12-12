@@ -223,4 +223,14 @@ export const migrations = Migrator.fromRecord({
     // The Trip reads the Schedule with no order or limit and would miss one.
     yield* sql`CREATE UNIQUE INDEX schedulesOne ON schedules ((0))`
   }),
+  '0011_remove_checklist': Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient
+    yield* sql`DROP TABLE checklistTicks`
+    yield* sql`DROP TABLE ownChecklistItems`
+
+    // Only adding a Checklist item recorded a result with an itemId.
+    yield* sql`
+      DELETE FROM operations WHERE json_extract(result, '$.itemId') IS NOT NULL
+    `
+  }),
 })

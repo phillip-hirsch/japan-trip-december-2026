@@ -190,7 +190,7 @@ tester.run('no-error-instance-in-deep-equal', noErrorInstanceInDeepEqualRule, {
   valid: [
     "assertFailedWith(error, new StayNotFound({ stayId: 'gone' }))",
     "assert.deepStrictEqual({ ...error }, { _tag: 'StayNotFound', stayId: 'gone' })",
-    "assert.deepStrictEqual(ticked, new Set(['a']))",
+    "assert.deepStrictEqual(ids, new Set(['a']))",
     // Deep equality compares these by content, so they stay allowed.
     'assert.deepStrictEqual(bytes, new Uint16Array([1]))',
     "assert.deepStrictEqual(pattern, new RegExp('a'))",
@@ -203,7 +203,7 @@ tester.run('no-error-instance-in-deep-equal', noErrorInstanceInDeepEqualRule, {
       errors: [{ messageId: 'weak' }],
     },
     {
-      code: 'assert.deepStrictEqual({ blank, missing }, { blank: new ChecklistTextInvalid({ maxLength: 500 }), missing: [new ChecklistItemNotFound({ itemId })] })',
+      code: 'assert.deepStrictEqual({ blank, missing }, { blank: new ActivityTitleInvalid({ maxLength: 200 }), missing: [new ActivityNotFound({ activityId })] })',
       errors: [{ messageId: 'weak' }],
     },
     {

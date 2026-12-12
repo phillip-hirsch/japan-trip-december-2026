@@ -4,7 +4,6 @@ import { Effect } from 'effect'
 import { december, TimeOfDay } from '@/trip/domain/domain'
 import type { OperationId } from '@/trip/domain/domain'
 import {
-  checklistItems,
   currentSchedule,
   operation,
   stayIdAt,
@@ -36,11 +35,7 @@ const tagsOf = (errors: Record<string, { readonly _tag: string }>) =>
     Object.entries(errors).map(([write, { _tag }]) => [write, _tag]),
   )
 
-/** What the Trip shows: its Schedule, the Trip note and the Checklist. */
-const shown = Effect.all({
-  schedules: Trip.use((trip) => trip.schedules),
-  checklist: checklistItems,
-})
+const shown = Trip.use((trip) => trip.schedules)
 
 /** The name of every Trip write whose input takes an operation id. */
 type RecordedWrite = {
@@ -89,12 +84,6 @@ const recordedWrites = {
       operationId: operation(200),
       date: december(14),
       title: 'Onsen',
-    }),
-  ),
-  addOwnChecklistItem: Trip.use((trip) =>
-    trip.addOwnChecklistItem({
-      operationId: operation(200),
-      text: 'Buy a Suica',
     }),
   ),
 } satisfies Record<RecordedWrite, Effect.Effect<object, object, Trip | object>>
