@@ -5,12 +5,26 @@ import { december, VerifyClaimAttachment } from '@/trip/domain/domain'
 import { option1 } from '@/trip/itinerary/option-1'
 import {
   currentSchedule,
+  storage,
   storageStartingFrom,
   testTrip,
 } from '@/trip/trip/testing'
+import { add, remove } from '@/trip/trip/Trip.activities.testing'
+import { Trip } from '@/trip/trip/Trip'
 import { option1With } from '@/trip/trip/Trip.itinerary.testing'
 
 describe('Free days', () => {
+  it.effect('stops calling a Day free while it has an Activity', () =>
+    Effect.gen(function* () {
+      const date = december(14)
+      const day = Trip.use((trip) => trip.day(date))
+      const dinner = yield* add(1, date, 'Dinner', { time: '19:00' })
+      assert.isFalse((yield* day).day.freeDay)
+      yield* remove(dinner)
+      assert.isTrue((yield* day).day.freeDay)
+    }).pipe(Effect.provide([testTrip, storage])),
+  )
+
   it.effect('are not Days with a Day trip', () =>
     Effect.gen(function* () {
       const { days } = yield* currentSchedule

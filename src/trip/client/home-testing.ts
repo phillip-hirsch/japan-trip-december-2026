@@ -42,12 +42,11 @@ let deviceAhead = 0
 
 /**
  * Sets the server's clock to `iso`, Tokyo time, and the device's `ahead`
- * milliseconds ahead of it, or behind when negative, and lets both run.
+ * milliseconds ahead of it, or behind when negative. Only the test advances time.
  */
 export const clockAt = (iso: string, ahead = 0) => {
   vi.useFakeTimers({
     toFake: ['Date', 'setTimeout', 'clearTimeout'],
-    shouldAdvanceTime: true,
   })
   deviceAhead = ahead
   vi.setSystemTime(tokyoTime(iso).getTime() + ahead)
@@ -98,7 +97,12 @@ const closeRoot = (root: Root) =>
     root.unmount()
   })
 
-export const snapshot = snapshotWith('Onsen at 18:00.')
+export const snapshot = {
+  ...snapshotWith('Onsen at 18:00.'),
+  get readAt() {
+    return serverNow().toISOString()
+  },
+}
 
 /** Home as the server reads it during the Trip, at `readAt`. */
 const homeReadDuringTrip = (readAt: Date) =>

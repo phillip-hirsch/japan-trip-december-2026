@@ -541,12 +541,7 @@ export function Activities({
 
   return (
     <div className="flex flex-col gap-4">
-      {activities.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Nothing planned yet. Add what you plan to do, with its time in Tokyo
-          when it has one.
-        </p>
-      ) : (
+      {activities.length > 0 && (
         <ol
           aria-labelledby={labelledBy}
           className="flex flex-col divide-y divide-border border-y border-border"

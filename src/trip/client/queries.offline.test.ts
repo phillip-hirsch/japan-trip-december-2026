@@ -7,6 +7,7 @@ import {
   onlineManager,
   useQuery,
 } from '@tanstack/react-query'
+import { Effect } from 'effect'
 import { vi } from 'vite-plus/test'
 import { act } from 'react'
 
@@ -21,7 +22,9 @@ import {
   testQueryClient,
 } from '@/trip/client/hook-testing'
 import {
+  checklistQuery,
   dayQuery,
+  homeQuery,
   loadQuery,
   scheduleMapQuery,
   schedulesQuery,
@@ -40,6 +43,8 @@ import type {
   ScheduleMap,
   ScheduleSnapshot,
 } from '@/trip/domain/domain'
+import { kyotoStayId, setTime, storage, testTrip } from '@/trip/trip/testing'
+import { Trip } from '@/trip/trip/Trip'
 import {
   getDay,
   getScheduleMap,
@@ -120,6 +125,56 @@ afterEach(() => {
 })
 
 describe('the Schedule snapshot', () => {
+  it.effect(
+    'opens every screen offline after starting on a different Day',
+    () =>
+      Effect.gen(function* () {
+        yield* setTime('2026-12-12T14:59:59.000Z')
+        const stayId = yield* kyotoStayId
+        yield* Trip.use((trip) =>
+          trip.writeHotelDetails({
+            stayId,
+            details: { name: 'Kyoto Example' },
+          }),
+        )
+        const snapshot = yield* Trip.use((trip) => trip.scheduleSnapshot)
+        const home = yield* Trip.use((trip) => trip.home)
+        const tonight = yield* Trip.use((trip) => trip.day(december(12)))
+
+        yield* Effect.promise(async () => {
+          answerSnapshot(snapshot)
+          const app = await openApp(() => new Promise<string>(() => {}))
+
+          try {
+            await loseConnection()
+            const { queryClient } = app
+            assert.deepStrictEqual(
+              await loadQuery(queryClient, schedulesQuery),
+              snapshot.schedules,
+            )
+            assert.deepStrictEqual(
+              await loadQuery(queryClient, dayQuery(december(12))),
+              tonight,
+            )
+            assert.deepStrictEqual(
+              await loadQuery(queryClient, checklistQuery),
+              snapshot.checklist,
+            )
+            assert.deepStrictEqual(
+              await loadQuery(queryClient, scheduleMapQuery),
+              snapshot.map,
+            )
+            assert.deepStrictEqual(
+              await loadQuery(queryClient, homeQuery),
+              home,
+            )
+          } finally {
+            await app.close()
+          }
+        })
+      }).pipe(Effect.provide([testTrip, storage])),
+  )
+
   it('stores the Schedules and every Day page, before any Day is opened', async () => {
     const snapshot = snapshotWith('Onsen at 18:00.')
     answerSnapshot(snapshot)

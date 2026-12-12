@@ -1,35 +1,18 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon } from 'lucide-react'
 
-import {
-  AnchorBadges,
-  AnchorNotes,
-  DayTripLine,
-  isBirthday,
-  MoveRoute,
-  MoveTravel,
-} from '@/components/day-details'
-import { PlaceName } from '@/components/place-name'
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-} from '@/components/ui/item'
-import { Marker, MarkerContent } from '@/components/ui/marker'
-import { Separator } from '@/components/ui/separator'
-import { VerifyClaims } from '@/components/verify-claims'
+import { DayPlan, isBirthday } from '@/components/day-details'
+import { Item, ItemActions, ItemContent, ItemMedia } from '@/components/ui/item'
 import { cn } from '@/lib/utils'
 import {
   formatDay,
   formatDayOfMonth,
-  formatNights,
+  timeOfDayOf,
   formatWeekday,
 } from '@/trip/domain/calendar'
-import type { DayDetail, StayDetail } from '@/trip/domain/domain'
+import type { ScheduleDayDetail } from '@/trip/domain/domain'
 
-function DayItem({ day }: { day: DayDetail }) {
+function DayItem({ day }: { day: ScheduleDayDetail }) {
   const birthday = isBirthday(day.anchors)
 
   return (
@@ -61,20 +44,18 @@ function DayItem({ day }: { day: DayDetail }) {
           </span>
         </time>
       </ItemMedia>
-      <ItemContent className="gap-1.5">
-        <AnchorBadges anchors={day.anchors} freeDay={day.freeDay} />
-        <AnchorNotes anchors={day.anchors} />
-        {day.move && <MoveRoute move={day.move} />}
-        {day.move && <MoveTravel move={day.move} className="pl-5.5" />}
-        {day.dayTrips.map((dayTrip) => (
-          <DayTripLine key={dayTrip.place.id} dayTrip={dayTrip} />
+      <ItemContent className="min-w-0 gap-1.5">
+        <DayPlan day={day} />
+        {day.activities.map(({ id, title, time }) => (
+          <p key={id} className="font-medium [overflow-wrap:anywhere]">
+            {time && (
+              <span className="mr-2 text-muted-foreground tabular-nums">
+                {timeOfDayOf(time)}
+              </span>
+            )}
+            {title}
+          </p>
         ))}
-        {day.description !== undefined && (
-          <ItemDescription className="line-clamp-none text-foreground">
-            {day.description}
-          </ItemDescription>
-        )}
-        <VerifyClaims claims={day.verifyClaims} className="mt-1" />
       </ItemContent>
       <ItemActions className="self-center">
         <ChevronRightIcon
@@ -86,47 +67,18 @@ function DayItem({ day }: { day: DayDetail }) {
   )
 }
 
-/** The Schedule's Days under their Stays, each linked to its Day page. */
 export function DayTimeline({
   days,
-  stays,
 }: {
-  days: ReadonlyArray<DayDetail>
-  stays: ReadonlyArray<StayDetail>
+  days: ReadonlyArray<ScheduleDayDetail>
 }) {
-  const sections = stays.map((stay, index) => {
-    const next = stays[index + 1]
-
-    return {
-      stay,
-      days: days.filter(
-        (day) =>
-          day.date >= stay.checkIn &&
-          (next === undefined || day.date < next.checkIn),
-      ),
-    }
-  })
-
   return (
-    <div className="flex flex-col gap-6">
-      {sections.map(({ stay, days }) => (
-        <section key={stay.checkIn} aria-label={stay.base.romaji}>
-          <Marker variant="separator" className="mb-2 text-xs">
-            <MarkerContent className="flex items-baseline gap-2">
-              <PlaceName place={stay.base} className="text-foreground" />
-              <span>· {formatNights(stay.nights)}</span>
-            </MarkerContent>
-          </Marker>
-          <ol>
-            {days.map((day, index) => (
-              <li key={day.date} id={day.date} className="scroll-mt-4">
-                {index > 0 && <Separator className="my-1" />}
-                <DayItem day={day} />
-              </li>
-            ))}
-          </ol>
-        </section>
+    <ol className="divide-y">
+      {days.map((day) => (
+        <li key={day.date} id={day.date} className="scroll-mt-4">
+          <DayItem day={day} />
+        </li>
       ))}
-    </div>
+    </ol>
   )
 }

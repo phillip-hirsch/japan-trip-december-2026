@@ -12,6 +12,7 @@ import { NewPlaceBadge } from '@/components/new-place-badge'
 import { OptionalBadge } from '@/components/optional-badge'
 import { PlaceName } from '@/components/place-name'
 import { Badge } from '@/components/ui/badge'
+import { VerifyClaims } from '@/components/verify-claims'
 import { cn } from '@/lib/utils'
 import { formatDurationRange } from '@/trip/domain/calendar'
 import type {
@@ -19,6 +20,7 @@ import type {
   DayTripDetail,
   MoveDetail,
   MoveMode,
+  ScheduleDayDetail,
 } from '@/trip/domain/domain'
 
 const anchorBadges: Record<
@@ -34,19 +36,17 @@ const anchorBadges: Record<
 export const isBirthday = (anchors: ReadonlyArray<Anchor>) =>
   anchors.some((anchor) => Predicate.isTagged('Birthday')(anchor))
 
-export function AnchorBadges({
+function AnchorBadges({
   anchors,
   freeDay,
-  className,
 }: {
   anchors: ReadonlyArray<Anchor>
   freeDay: boolean
-  className?: string
 }) {
   if (anchors.length === 0 && !freeDay) return null
 
   return (
-    <div className={cn('flex flex-wrap gap-1.5', className)}>
+    <div className="flex flex-wrap gap-1.5">
       {anchors.map((anchor) => {
         const badge = anchorBadges[anchor._tag]
 
@@ -74,7 +74,7 @@ export function AnchorBadges({
   )
 }
 
-export function AnchorNotes({ anchors }: { anchors: ReadonlyArray<Anchor> }) {
+function AnchorNotes({ anchors }: { anchors: ReadonlyArray<Anchor> }) {
   return anchors.map((anchor) =>
     Predicate.isTagged('ShigeharuVisit')(anchor) ? (
       <p key={anchor._tag} className="text-xs text-muted-foreground">
@@ -90,21 +90,20 @@ const moveModes: Record<MoveMode, { label: string; icon: LucideIcon }> = {
   local: { label: 'Local', icon: BuildingIcon },
 }
 
-export function MoveRoute({
-  move,
-  className,
-}: {
-  move: MoveDetail
-  className?: string
-}) {
+function MoveRoute({ move }: { move: MoveDetail }) {
   return (
-    <p className={cn('flex flex-wrap items-center gap-1.5 text-sm', className)}>
+    <p className="flex flex-wrap items-center gap-1.5">
       <LuggageIcon className="size-4 text-muted-foreground" aria-hidden />
-      <span className="text-muted-foreground">Move</span>
+      <span className="sr-only">Move</span>
       <PlaceName place={move.from} />
-      <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-hidden />
-      <span className="sr-only">to</span>
-      <PlaceName place={move.to} />
+      <span className="inline-flex items-center gap-1.5">
+        <ArrowRightIcon
+          className="size-3.5 text-muted-foreground"
+          aria-hidden
+        />
+        <span className="sr-only">to</span>
+        <PlaceName place={move.to} />
+      </span>
     </p>
   )
 }
@@ -116,22 +115,11 @@ const isLocalWithinOneBase = (move: MoveDetail) =>
  * The Move's mode, travel time and changes. A train Move without a
  * duration has its travel time unknown, as after a Base change.
  */
-export function MoveTravel({
-  move,
-  className,
-}: {
-  move: MoveDetail
-  className?: string
-}) {
+function MoveTravel({ move }: { move: MoveDetail }) {
   const { label, icon: Icon } = moveModes[move.mode]
 
   return (
-    <p
-      className={cn(
-        'flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground',
-        className,
-      )}
-    >
+    <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
       <Icon className="size-3.5" aria-hidden />
       <span className="text-foreground">{label}</span>
       {!isLocalWithinOneBase(move) && (
@@ -149,20 +137,42 @@ export function MoveTravel({
   )
 }
 
-export function DayTripLine({
+export function MoveDetails({ move }: { move: MoveDetail }) {
+  return (
+    <div className="space-y-1">
+      <MoveRoute move={move} />
+      <MoveTravel move={move} />
+    </div>
+  )
+}
+
+function DayTripLine({
   dayTrip: { place, optional },
-  className,
 }: {
   dayTrip: DayTripDetail
-  className?: string
 }) {
   return (
-    <p className={cn('flex flex-wrap items-center gap-1.5 text-sm', className)}>
+    <p className="flex flex-wrap items-center gap-1.5">
       <MapPinnedIcon className="size-4 text-muted-foreground" aria-hidden />
       <span className="text-muted-foreground">Day trip</span>
       <PlaceName place={place} />
       <NewPlaceBadge place={place} />
       {optional && <OptionalBadge />}
     </p>
+  )
+}
+
+export function DayPlan({ day }: { day: ScheduleDayDetail }) {
+  return (
+    <>
+      <AnchorBadges anchors={day.anchors} freeDay={day.freeDay} />
+      <AnchorNotes anchors={day.anchors} />
+      {day.move && <MoveDetails move={day.move} />}
+      {day.dayTrips.map((trip) => (
+        <DayTripLine key={trip.id} dayTrip={trip} />
+      ))}
+      {day.description && <p>{day.description}</p>}
+      <VerifyClaims claims={day.verifyClaims} />
+    </>
   )
 }

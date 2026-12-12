@@ -142,6 +142,16 @@ const openedOffline = async (queryClient: QueryClient) => {
   }
 }
 
+const expectedOffline = (
+  { schedules, days, checklist }: ScheduleSnapshot,
+  at: string,
+) => ({
+  schedules,
+  days: [...days],
+  checklist,
+  updated: tripDates.map(() => at).concat(at, at),
+})
+
 describe('the screens a save affects', () => {
   it('hold the save offline once a request answers again, though the snapshot read after the save failed', async () => {
     clockAt('2026-12-14T20:00:00')
@@ -158,12 +168,10 @@ describe('the screens a save affects', () => {
     await comeBackOnline()
     await settle()
 
-    assert.deepStrictEqual(await openedOffline(queryClient), {
-      schedules: saved.schedules,
-      days: [...saved.days],
-      checklist: saved.checklist,
-      updated: tripDates.map(() => atHalfPast).concat(atHalfPast, atHalfPast),
-    })
+    assert.deepStrictEqual(
+      await openedOffline(queryClient),
+      expectedOffline(saved, atHalfPast),
+    )
     await root.close()
     await dayNote.close()
   })
@@ -183,12 +191,10 @@ describe('the screens a save affects', () => {
     )
     await saveDayNote(dayNote, 'Tsukiji at dawn.')
 
-    assert.deepStrictEqual(await openedOffline(queryClient), {
-      schedules: saved.schedules,
-      days: [...saved.days],
-      checklist: saved.checklist,
-      updated: tripDates.map(() => atHalfPast).concat(atHalfPast, atHalfPast),
-    })
+    assert.deepStrictEqual(
+      await openedOffline(queryClient),
+      expectedOffline(saved, atHalfPast),
+    )
     await root.close()
     await dayNote.close()
   })
@@ -213,12 +219,7 @@ describe('the screens a save affects', () => {
     const offline = await openedOffline(queryClient)
     await timePassesTo('2026-12-14T20:31:00')
 
-    assert.deepStrictEqual(offline, {
-      schedules: saved.schedules,
-      days: [...saved.days],
-      checklist: saved.checklist,
-      updated: tripDates.map(() => atHalfPast).concat(atHalfPast, atHalfPast),
-    })
+    assert.deepStrictEqual(offline, expectedOffline(saved, atHalfPast))
     await root.close()
     await dayNote.close()
   })
@@ -242,12 +243,10 @@ describe('the screens a save affects', () => {
     await comeBackOnline()
     await settle()
 
-    assert.deepStrictEqual(await openedOffline(queryClient), {
-      schedules: saved.schedules,
-      days: [...saved.days],
-      checklist: saved.checklist,
-      updated: tripDates.map(() => atHalfPast).concat(atHalfPast, atHalfPast),
-    })
+    assert.deepStrictEqual(
+      await openedOffline(queryClient),
+      expectedOffline(saved, atHalfPast),
+    )
     await root.close()
     await dayNote.close()
   })
@@ -276,12 +275,10 @@ describe('the screens a save affects', () => {
     await act(async () => answer.resolve(saved))
     await settle()
 
-    assert.deepStrictEqual(await openedOffline(queryClient), {
-      schedules: saved.schedules,
-      days: [...saved.days],
-      checklist: saved.checklist,
-      updated: tripDates.map(() => atHalfPast).concat(atHalfPast, atHalfPast),
-    })
+    assert.deepStrictEqual(
+      await openedOffline(queryClient),
+      expectedOffline(saved, atHalfPast),
+    )
     await root.close()
     await dayNote.close()
   })
@@ -302,12 +299,10 @@ describe('the screens a save affects', () => {
     await saveDayNote(dayNote, 'Tsukiji at dawn.')
     await timePassesTo('2026-12-14T20:30:00')
 
-    assert.deepStrictEqual(await openedOffline(queryClient), {
-      schedules: snapshot.schedules,
-      days: [...snapshot.days],
-      checklist: snapshot.checklist,
-      updated: tripDates.map(() => atEight).concat(atEight, atEight),
-    })
+    assert.deepStrictEqual(
+      await openedOffline(queryClient),
+      expectedOffline(snapshot, atEight),
+    )
     await root.close()
     await dayNote.close()
   })

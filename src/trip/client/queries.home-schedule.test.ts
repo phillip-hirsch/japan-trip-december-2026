@@ -30,7 +30,11 @@ import {
   tokyoTime,
 } from '@/trip/client/home-testing'
 import { homeQuery, loadQuery } from '@/trip/client/queries'
-import { answerSnapshot, dayPage } from '@/trip/client/snapshot-testing'
+import {
+  answerSnapshot,
+  dayPage,
+  snapshotWith,
+} from '@/trip/client/snapshot-testing'
 import { december, HomeState } from '@/trip/domain/domain'
 import { getHome } from '@/trip/trip/trip.functions'
 
@@ -44,6 +48,32 @@ vi.mock('@/trip/trip/trip.functions', () => ({
 afterEach(closeHome)
 
 describe('Home after a save away from it', () => {
+  it('uses a newer note from another device after reopening elsewhere and going offline', async () => {
+    clockAt('2026-12-14T20:00:00')
+    answerSnapshot(snapshot)
+    answerHome(homeDuringTrip('2026-12-14T20:00:00'))
+    await (await openHomeFromCold()).close()
+
+    await timePassesTo('2026-12-14T20:30:00')
+    answerSnapshot(snapshotWith('Dinner moved to 19:30.'))
+    const client = testQueryClient()
+    const kept = keepCacheOnDevice(client)
+    await act(() => kept.saved())
+    const root = await openRoot(client)
+    await act(() => kept.saved())
+    await root.close()
+
+    await loseConnection()
+    vi.mocked(getHome).mockImplementation(serverOutOfReach)
+    const app = await openHomeFromCold()
+
+    assert.deepStrictEqual(app.shown()?.home, {
+      ...homeDuringTrip('2026-12-14T20:30:00'),
+      today: dayPage(december(14), 'Dinner moved to 19:30.'),
+    })
+    await app.close()
+  })
+
   it("holds the saved Day note once the connection returns, though Home's read after the save failed", async () => {
     clockAt('2026-12-14T20:00:00')
     answerSnapshot(snapshot)

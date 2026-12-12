@@ -3,14 +3,10 @@ import { Schema } from 'effect'
 import { Checklist } from '@/trip/domain/domain.checklist'
 import { DayPage, ScheduleMap, Schedules } from '@/trip/domain/domain.schedule'
 
-/**
- * The current Schedule whole. It holds the Schedules as /schedule shows them,
- * every Day page in Trip order, the Checklist with its Ticks and the Schedule
- * on its map. The Trip reads it as one transaction, so nothing in it comes
- * from two moments. The browser keeps it, so any Day and the map open
- * offline.
- */
+/** All offline pages and the server time for Home, read in one transaction. */
 export const ScheduleSnapshot = Schema.Struct({
+  // Older servers return every page without a timestamp.
+  readAt: Schema.optionalKey(Schema.String),
   schedules: Schedules,
   days: Schema.Array(DayPage),
   checklist: Checklist,

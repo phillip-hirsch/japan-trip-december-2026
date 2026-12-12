@@ -115,6 +115,7 @@ describe('Trip.scheduleSnapshot', () => {
         const snapshot = yield* scheduleSnapshot
 
         assert.deepStrictEqual(snapshot, {
+          readAt: (yield* Trip.use((trip) => trip.home)).readAt,
           schedules: yield* Trip.use((trip) => trip.schedules),
           days: yield* Effect.forEach(tripDates, (date) =>
             Trip.use((trip) => trip.day(date)),

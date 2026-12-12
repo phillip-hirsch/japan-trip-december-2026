@@ -20,13 +20,12 @@ function ChecklistPage() {
   const done = items.filter((item) => item.ticked).length
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-6 py-10 md:px-12 md:py-16">
+    <article className="mx-auto w-full max-w-3xl px-5 py-7 md:px-12 md:py-12">
       <header>
-        <h1 className="text-5xl font-semibold md:text-6xl">Checklist</h1>
+        <h1 className="text-4xl font-semibold md:text-5xl">Checklist</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           {items.length > 0 && `${done} of ${items.length} done. `}
-          What to book or confirm, the next thing to do on top. Reminder dates
-          show here only; nothing is sent.
+          Reminders appear here only.
         </p>
         <LastUpdated query={checklistQuery} className="mt-2" />
       </header>
