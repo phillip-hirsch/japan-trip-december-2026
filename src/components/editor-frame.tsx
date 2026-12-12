@@ -37,9 +37,8 @@ export const addVerb: SaveVerb = {
  * - untilSaved: from Edit until the value is saved, when the summary shows it.
  * - untilShown: from Edit until the read that shows what was saved, for an
  *   editor that adds something shown elsewhere, such as a new Activity.
- * - always: the form never closes, as for adding an own Checklist item.
  */
-export type FormShown = 'untilSaved' | 'untilShown' | 'always'
+export type FormShown = 'untilSaved' | 'untilShown'
 
 /** What the frame reads of a field from the save hook. */
 interface FramedField<V> {
@@ -74,7 +73,6 @@ type EditorView = 'summary' | 'form' | 'withdrawn'
  * - Offline, editing is paused. An open form keeps its value, and only
  *   Cancel and Discard still work. A value that is busy or paused is locked,
  *   so no control may open, change or send it.
- * - A Clean value has nothing to discard.
  * - Opening the form focuses it; a restored Draft opens unfocused.
  */
 export const frameOf = <V,>(
@@ -91,8 +89,7 @@ export const frameOf = <V,>(
   const clean = SaveState.$is('Clean')(state)
   const problem = notSaved ? state.problem : undefined
 
-  const summaryShown =
-    form === 'always' ? false : clean || (saved && form === 'untilSaved')
+  const summaryShown = clean || (saved && form === 'untilSaved')
 
   const busy = saving || (saved && !summaryShown)
 
@@ -109,7 +106,7 @@ export const frameOf = <V,>(
     paused: field.paused,
     locked: busy || field.paused,
     submitLabel: saving ? verb.submitting : notSaved ? 'Retry' : verb.submit,
-    discardLabel: clean ? undefined : notSaved ? 'Discard' : 'Cancel',
+    discardLabel: notSaved ? 'Discard' : 'Cancel',
     autoFocus: SaveState.$is('Editing')(state),
     problem,
   }
@@ -137,7 +134,7 @@ export const useEditorFrame = <V,>(
 export type EditorFrameView = ReturnType<typeof useEditorFrame>
 
 /**
- * A one-shot send, such as a Tick or moving an Activity, that wasn't saved:
+ * A one-shot send, such as moving an Activity, that wasn't saved:
  * why, with Retry and Dismiss. Otherwise it shows nothing.
  */
 export function SendNotSaved<V>({ field }: { field: FramedEditor<V> }) {
@@ -226,13 +223,11 @@ export function EditorFrame<V>({
    */
   formless?: boolean
   children: (frame: EditorFrameView) => ReactNode
-} & (Summary | { readonly form: 'always' })) {
+} & Summary) {
   const frame = useEditorFrame(field, { verb, form })
 
   if (frame.view === 'summary') {
     if ('summaryView' in shown) return shown.summaryView(frame)
-
-    if (!('edits' in shown)) return null
 
     return (
       <div className="flex flex-col items-start gap-3">
@@ -292,17 +287,15 @@ export function EditorFrame<V>({
         >
           {frame.submitLabel}
         </Button>
-        {frame.discardLabel !== undefined && (
-          <Button
-            type="button"
-            size={buttonSize}
-            variant="ghost"
-            disabled={frame.busy}
-            onClick={field.discard}
-          >
-            {frame.discardLabel}
-          </Button>
-        )}
+        <Button
+          type="button"
+          size={buttonSize}
+          variant="ghost"
+          disabled={frame.busy}
+          onClick={field.discard}
+        >
+          {frame.discardLabel}
+        </Button>
         {actions?.(frame)}
         {form !== 'untilSaved' && (
           <SavedStatus saved={frame.justSaved}>{verb.done}</SavedStatus>

@@ -4,7 +4,6 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { readInOrder } from '@/trip/client/read-order'
 import type { IsoDate } from '@/trip/domain/domain'
 import {
-  getChecklist,
   getDay,
   getHome,
   getScheduleMap,
@@ -19,7 +18,6 @@ export const keys = {
   home: ['home'],
   schedules: ['schedules'],
   days: ['days'],
-  checklist: ['checklist'],
   scheduleMap: ['schedule-map'],
   scheduleSnapshot: ['schedule-snapshot'],
 } as const satisfies Record<string, QueryKey>
@@ -53,12 +51,6 @@ export const dayQuery = (date: IsoDate) =>
 export const schedulesQuery = queryOptions({
   queryKey: keys.schedules,
   queryFn: readInOrder(() => getSchedules()),
-  refetchOnMount: false,
-})
-
-export const checklistQuery = queryOptions({
-  queryKey: keys.checklist,
-  queryFn: readInOrder(() => getChecklist()),
   refetchOnMount: false,
 })
 

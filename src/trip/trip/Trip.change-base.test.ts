@@ -3,7 +3,6 @@ import { Effect } from 'effect'
 
 import {
   AnchorWarning,
-  ChecklistItem,
   december,
   HardRule,
   HardRuleBroken,
@@ -128,11 +127,10 @@ describe('Trip.changeStayBase', () => {
     }).pipe(Effect.provide([testTrip, storage])),
   )
 
-  it.effect("keeps the Stay's Hotel details, Stay note and ticks", () =>
+  it.effect("keeps the Stay's Hotel details, Stay note and Verify claims", () =>
     Effect.gen(function* () {
       const before = yield* currentSchedule
       const kanazawaId = stayIdAt(before, 2)
-      const moveId = before.days[7]?.move?.id ?? ''
       const details = { name: 'Hotel Kanazawa', confirmationNumber: 'K-1' }
 
       yield* Trip.use((trip) =>
@@ -141,12 +139,6 @@ describe('Trip.changeStayBase', () => {
       yield* Trip.use((trip) =>
         trip.writeStayNote({ stayId: kanazawaId, note: 'Full?' }),
       )
-
-      for (const itemId of [kanazawaId, moveId]) {
-        yield* Trip.use((trip) =>
-          trip.tickChecklistItem({ itemId, ticked: true }),
-        )
-      }
 
       const { schedule } = yield* changeBase(kanazawaId, 'kamakura')
 
@@ -161,28 +153,6 @@ describe('Trip.changeStayBase', () => {
           note: 'Full?',
           verifyClaims: before.stays[2]?.verifyClaims,
         },
-      )
-
-      const { items } = yield* Trip.use((trip) => trip.checklist)
-
-      assert.deepStrictEqual(
-        items.flatMap((item) =>
-          item.ticked
-            ? [
-                [
-                  item._tag,
-                  item.id,
-                  ChecklistItem.guards.BookHotel(item)
-                    ? item.stay.base.id
-                    : undefined,
-                ],
-              ]
-            : [],
-        ),
-        [
-          ['BookHotel', kanazawaId, 'kamakura'],
-          ['ReserveSeats', moveId, undefined],
-        ],
       )
     }).pipe(Effect.provide([testTrip, storage])),
   )

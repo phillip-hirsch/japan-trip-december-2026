@@ -7,17 +7,13 @@ import type { Schema } from 'effect'
 import { Migrator, SqlClient } from 'effect/sql'
 import type { SqlError } from 'effect/sql'
 
-import {
-  ChecklistItem,
-  december,
-  Hotel,
-  ScheduleId,
-} from '@/trip/domain/domain'
+import { december, Hotel, ScheduleId } from '@/trip/domain/domain'
 import { Itinerary } from '@/trip/itinerary/Itinerary'
 import { option1 } from '@/trip/itinerary/option-1'
 import { migrations } from '@/trip/schedule-store/migrations'
-import { operation, testTrip } from '@/trip/trip/testing'
+import { activitiesOn, operation, testTrip } from '@/trip/trip/testing'
 import { copyOf, Trip } from '@/trip/trip/Trip'
+import { add } from '@/trip/trip/Trip.activities.testing'
 import { startStore } from '@/trip/trip-store/store-start'
 
 /*
@@ -174,7 +170,6 @@ const entered: Entered = {
 /** What Phillip sees of his Schedule and what he entered in it. */
 const whatPhillipSees = Effect.gen(function* () {
   const { current } = yield* Trip.use((trip) => trip.schedules)
-  const checklist = yield* Trip.use((trip) => trip.checklist)
 
   return {
     id: current.id,
@@ -190,11 +185,6 @@ const whatPhillipSees = Effect.gen(function* () {
     ),
     activities: current.days.flatMap(({ date, activities }) =>
       activities.map(({ title }) => ({ date, title })),
-    ),
-    ticked: checklist.items.flatMap((item) =>
-      item.ticked && ChecklistItem.guards.BookHotel(item)
-        ? [item.stay.base.id]
-        : [],
     ),
   }
 })
@@ -225,7 +215,6 @@ describe('Migrating to one Schedule', () => {
             { date: december(15), note: option1.birthdayOutline },
           ],
           activities: [{ date: december(12), title: 'Nishiki Market' }],
-          ticked: ['kyoto'],
         })
       }).pipe(
         Effect.provide([
@@ -313,5 +302,34 @@ describe('Migrating to one Schedule', () => {
           ),
         ]),
       ),
+  )
+})
+
+describe('Removing the Checklist', () => {
+  const withChecklist = Effect.gen(function* () {
+    yield* insertScheduleAsShipped(currentId, 'current', entered)
+    const sql = yield* SqlClient.SqlClient
+    const itemId = crypto.randomUUID()
+
+    yield* sql`
+      INSERT INTO ownChecklistItems (id, position, text, ticked)
+      VALUES (${itemId}, 0, 'Pack a coat', 1)
+    `
+    yield* sql`INSERT INTO operations ${sql.insert({
+      id: operation(2),
+      result: JSON.stringify({ itemId }),
+    })}`
+  })
+
+  it.effect('lets an Activity reuse a retired Checklist operation id', () =>
+    Effect.gen(function* () {
+      const id = yield* add(2, december(14), 'Walk Gion')
+      const activities = yield* activitiesOn(december(14))
+
+      assert.deepStrictEqual(
+        activities.map((activity) => activity.id),
+        [id],
+      )
+    }).pipe(Effect.provide([testTrip, startedAfter(withChecklist)])),
   )
 })

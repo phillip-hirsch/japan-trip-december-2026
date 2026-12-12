@@ -12,14 +12,12 @@ import {
 import type { IsoDate, ScheduleDetail } from '@/trip/domain/domain'
 import {
   assertFailedWith,
-  checklistItems,
   currentSchedule,
   operation,
   option1WithTwoKyotoStays,
   stayIdAt,
   storage,
   storageStartingFrom,
-  tick,
   testTrip,
 } from '@/trip/trip/testing'
 import { Trip } from '@/trip/trip/Trip'
@@ -150,35 +148,6 @@ describe('Trip.splitStay', () => {
   )
 
   it.effect(
-    "keeps the earlier part's Book hotel tick, and adds an unticked Book hotel item for the later part, but none for the local Move",
-    () =>
-      Effect.gen(function* () {
-        const before = yield* currentSchedule
-        const kyotoId = stayIdAt(before, 1)
-        yield* tick(kyotoId)
-        const itemsBefore = yield* checklistItems
-
-        const { schedule } = yield* splitStay(kyotoId, december(11))
-
-        const laterId = stayIdAt(schedule, 2)
-        const items = yield* checklistItems
-
-        const added = items.filter(
-          (item) => !itemsBefore.some(({ id }) => id === item.id),
-        )
-
-        assert.deepStrictEqual(
-          added.map(({ _tag, id, ticked }) => [_tag, id, ticked]),
-          [['BookHotel', laterId, false]],
-        )
-        assert.deepStrictEqual(
-          items.find(({ id }) => id === kyotoId)?.ticked,
-          true,
-        )
-      }).pipe(Effect.provide([testTrip, storage])),
-  )
-
-  it.effect(
     'returns the Anchor warning for a Move on December 15, splitting anyway',
     () =>
       Effect.gen(function* () {
@@ -225,13 +194,11 @@ describe('Trip.splitStay', () => {
       () =>
         Effect.gen(function* () {
           const before = yield* currentSchedule
-          const itemsBefore = yield* checklistItems
 
           const error = yield* Effect.flip(splitStay(stayIdAt(before, 2), date))
 
           assertFailedWith(error, new HardRuleBroken({ rule }))
           assert.deepStrictEqual(yield* currentSchedule, before)
-          assert.deepStrictEqual(yield* checklistItems, itemsBefore)
         }).pipe(Effect.provide([testTrip, storage])),
     )
   }
@@ -351,42 +318,6 @@ describe('Trip.mergeStays', () => {
         )
         assert.isFalse(movesOf(schedule).some(({ id }) => id === moveId))
         assert.deepStrictEqual(yield* currentSchedule, schedule)
-      }).pipe(
-        Effect.provide([
-          testTrip,
-          storageStartingFrom(option1WithTwoKyotoStays),
-        ]),
-      ),
-  )
-
-  it.effect(
-    "removes the later Stay's Book hotel item and its tick, keeping the earlier one's",
-    () =>
-      Effect.gen(function* () {
-        const before = yield* currentSchedule
-        const [earlierId, laterId] = [stayIdAt(before, 1), stayIdAt(before, 2)]
-        yield* tick(earlierId)
-        yield* tick(laterId)
-
-        yield* mergeStays([earlierId, laterId])
-
-        const items = yield* checklistItems
-        assert.isFalse(items.some(({ id }) => id === laterId))
-        assert.deepStrictEqual(
-          items.find(({ id }) => id === earlierId)?.ticked,
-          true,
-        )
-
-        const { schedule } = yield* splitStay(earlierId, december(11))
-
-        const again = (yield* checklistItems).find(
-          ({ id }) => id === stayIdAt(schedule, 2),
-        )
-
-        assert.deepStrictEqual(
-          [again?._tag, again?.ticked],
-          ['BookHotel', false],
-        )
       }).pipe(
         Effect.provide([
           testTrip,

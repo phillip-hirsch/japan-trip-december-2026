@@ -4,7 +4,6 @@ import { detailTileLookup } from '@/trip/detail-tiles/detail-tiles'
 import { Itinerary } from '@/trip/itinerary/Itinerary'
 import { LocationLinkResolver } from '@/trip/location-links/LocationLinkResolver'
 import { activityMethods } from '@/trip/trip/Trip.activities'
-import { checklistMethods } from '@/trip/trip/Trip.checklist'
 import { itineraryMethods } from '@/trip/trip/Trip.itinerary'
 import { noteMethods } from '@/trip/trip/Trip.notes'
 import { scheduleMethods } from '@/trip/trip/Trip.schedule'
@@ -24,8 +23,6 @@ export * from '@/trip/trip/Trip.schedule'
 export * from '@/trip/trip/Trip.stays'
 
 export * from '@/trip/trip/Trip.notes'
-
-export * from '@/trip/trip/Trip.checklist'
 
 export * from '@/trip/trip/Trip.activities'
 
@@ -50,7 +47,6 @@ export class Trip extends Context.Service<Trip, TripContract>()(
         ...(yield* scheduleMethods),
         ...(yield* noteMethods),
         ...(yield* stayMethods),
-        ...(yield* checklistMethods),
         ...(yield* activityMethods),
       })
     }),

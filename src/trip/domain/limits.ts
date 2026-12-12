@@ -4,8 +4,6 @@
  */
 export const noteMaxLength = 10_000
 
-export const checklistTextMaxLength = 500
-
 export const activityTitleMaxLength = 200
 
 export const hotelDetailMaxLength = 500

@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as ScheduleIndexRouteImport } from './routes/schedule/index'
 import { Route as ScheduleDateRouteImport } from './routes/schedule/$date'
@@ -18,11 +17,6 @@ import { Route as ScheduleDateRouteImport } from './routes/schedule/$date'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChecklistRoute = ChecklistRouteImport.update({
-  id: '/checklist',
-  path: '/checklist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapRoute = MapRouteImport.update({
@@ -43,14 +37,12 @@ const ScheduleDateRoute = ScheduleDateRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/checklist': typeof ChecklistRoute
   '/map': typeof MapRoute
   '/schedule/$date': typeof ScheduleDateRoute
   '/schedule/': typeof ScheduleIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/checklist': typeof ChecklistRoute
   '/map': typeof MapRoute
   '/schedule/$date': typeof ScheduleDateRoute
   '/schedule': typeof ScheduleIndexRoute
@@ -58,23 +50,20 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/checklist': typeof ChecklistRoute
   '/map': typeof MapRoute
   '/schedule/$date': typeof ScheduleDateRoute
   '/schedule/': typeof ScheduleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/checklist' | '/map' | '/schedule/$date' | '/schedule/'
+  fullPaths: '/' | '/map' | '/schedule/$date' | '/schedule/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/checklist' | '/map' | '/schedule/$date' | '/schedule'
-  id:
-    '__root__' | '/' | '/checklist' | '/map' | '/schedule/$date' | '/schedule/'
+  to: '/' | '/map' | '/schedule/$date' | '/schedule'
+  id: '__root__' | '/' | '/map' | '/schedule/$date' | '/schedule/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ChecklistRoute: typeof ChecklistRoute
   MapRoute: typeof MapRoute
   ScheduleDateRoute: typeof ScheduleDateRoute
   ScheduleIndexRoute: typeof ScheduleIndexRoute
@@ -87,13 +76,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checklist': {
-      id: '/checklist'
-      path: '/checklist'
-      fullPath: '/checklist'
-      preLoaderRoute: typeof ChecklistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/map': {
@@ -122,7 +104,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ChecklistRoute: ChecklistRoute,
   MapRoute: MapRoute,
   ScheduleDateRoute: ScheduleDateRoute,
   ScheduleIndexRoute: ScheduleIndexRoute,

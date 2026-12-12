@@ -5,21 +5,16 @@ import type { SqlClient } from 'effect/sql'
 
 import {
   AddActivityOutcome,
-  AddOwnChecklistItemOutcome,
-  Checklist,
   DayOutcome,
   EditActivityOutcome,
   HomeState,
   MoveActivityOutcome,
   RemoveActivityOutcome,
-  RemoveOwnChecklistItemOutcome,
   ScheduleMap,
   Schedules,
   ScheduleSnapshot,
   SetPinOutcome,
   StayEditOutcome,
-  TickChecklistItemOutcome,
-  TickOwnChecklistItemOutcome,
   WriteDayNoteOutcome,
   WriteHotelDetailsOutcome,
   WriteStayNoteOutcome,
@@ -28,7 +23,6 @@ import {
 } from '@/trip/domain/domain'
 import type {
   AddActivity,
-  AddOwnChecklistItem,
   ChangeStayBase,
   EditActivity,
   IsoDate,
@@ -36,12 +30,9 @@ import type {
   MoveActivity,
   MoveStayBoundary,
   RemoveActivity,
-  RemoveOwnChecklistItem,
   SetPin,
   SplitStay,
   SuccessValueOf,
-  TickChecklistItem,
-  TickOwnChecklistItem,
   WriteDayNote,
   WriteHotelDetails,
   OperationOutcome,
@@ -95,7 +86,6 @@ const tripOperations = {
     Trip.use((trip) => trip.scheduleSnapshot),
   ),
   scheduleMap: read(ScheduleMap, () => Trip.use((trip) => trip.scheduleMap)),
-  checklist: read(Checklist, () => Trip.use((trip) => trip.checklist)),
   writeDayNote: withOutcome(WriteDayNoteOutcome, (input: WriteDayNote) =>
     Trip.use((trip) => trip.writeDayNote(input)),
   ),
@@ -121,26 +111,6 @@ const tripOperations = {
   ),
   changeStayBase: withOutcome(StayEditOutcome, (input: ChangeStayBase) =>
     Trip.use((trip) => trip.changeStayBase(input)),
-  ),
-  tickChecklistItem: withOutcome(
-    TickChecklistItemOutcome,
-    (input: TickChecklistItem) =>
-      Trip.use((trip) => trip.tickChecklistItem(input)),
-  ),
-  tickOwnChecklistItem: withOutcome(
-    TickOwnChecklistItemOutcome,
-    (input: TickOwnChecklistItem) =>
-      Trip.use((trip) => trip.tickOwnChecklistItem(input)),
-  ),
-  addOwnChecklistItem: withOutcome(
-    AddOwnChecklistItemOutcome,
-    (input: AddOwnChecklistItem) =>
-      Trip.use((trip) => trip.addOwnChecklistItem(input)),
-  ),
-  removeOwnChecklistItem: withOutcome(
-    RemoveOwnChecklistItemOutcome,
-    (input: RemoveOwnChecklistItem) =>
-      Trip.use((trip) => trip.removeOwnChecklistItem(input)),
   ),
   addActivity: withOutcome(AddActivityOutcome, (input: AddActivity) =>
     Trip.use((trip) => trip.addActivity(input)),

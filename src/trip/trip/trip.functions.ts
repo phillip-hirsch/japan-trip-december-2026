@@ -4,7 +4,6 @@ import { Effect, Schema } from 'effect'
 
 import {
   AddActivity,
-  AddOwnChecklistItem,
   ChangeStayBase,
   DayOutcome,
   EditActivity,
@@ -14,13 +13,10 @@ import {
   MoveStayBoundary,
   outcomeOf,
   RemoveActivity,
-  RemoveOwnChecklistItem,
   ResolveLocationLink,
   ResolveLocationLinkOutcome,
   SplitStay,
   SetPin,
-  TickChecklistItem,
-  TickOwnChecklistItem,
   WriteDayNote,
   WriteHotelDetails,
   WriteStayNote,
@@ -130,30 +126,6 @@ export const getScheduleSnapshot = createServerFn({ method: 'GET' }).handler(
 export const getScheduleMap = createServerFn({ method: 'GET' }).handler(
   tripOperationHandler('scheduleMap'),
 )
-
-export const getChecklist = createServerFn({ method: 'GET' }).handler(
-  tripOperationHandler('checklist'),
-)
-
-export const tickChecklistItem = createServerFn({ method: 'POST' })
-  .validator(Schema.toStandardSchemaV1(TickChecklistItem))
-  .handler(tripOperationHandler('tickChecklistItem'))
-
-/**
- * Adds one of Phillip's own Checklist items. Repeating the operation id
- * returns the first result, so a retry never adds it twice.
- */
-export const addOwnChecklistItem = createServerFn({ method: 'POST' })
-  .validator(Schema.toStandardSchemaV1(AddOwnChecklistItem))
-  .handler(tripOperationHandler('addOwnChecklistItem'))
-
-export const tickOwnChecklistItem = createServerFn({ method: 'POST' })
-  .validator(Schema.toStandardSchemaV1(TickOwnChecklistItem))
-  .handler(tripOperationHandler('tickOwnChecklistItem'))
-
-export const removeOwnChecklistItem = createServerFn({ method: 'POST' })
-  .validator(Schema.toStandardSchemaV1(RemoveOwnChecklistItem))
-  .handler(tripOperationHandler('removeOwnChecklistItem'))
 
 /**
  * Adds an Activity on a Day. Repeating the operation id

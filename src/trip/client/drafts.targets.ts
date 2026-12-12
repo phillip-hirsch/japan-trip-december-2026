@@ -1,4 +1,4 @@
-import type { ChecklistItem, IsoDate, PinTarget } from '@/trip/domain/domain'
+import type { IsoDate, PinTarget } from '@/trip/domain/domain'
 
 export const dayNoteTarget = (date: IsoDate) => `day-note:${date}`
 
@@ -34,10 +34,3 @@ export const pinTarget = (target: PinTarget) =>
   'activityId' in target
     ? `pin:activity:${target.activityId}`
     : `pin:hotel:${target.stayId}`
-
-export const newChecklistItemTarget = 'checklist-item:new'
-
-export const tickTarget = ({ _tag, id }: ChecklistItem) => `tick:${_tag}:${id}`
-
-export const checklistItemRemovalTarget = (itemId: string) =>
-  `checklist-item-removal:${itemId}`

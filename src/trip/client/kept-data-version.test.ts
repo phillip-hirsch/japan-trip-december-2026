@@ -7,7 +7,6 @@ import { vi } from 'vite-plus/test'
 
 import { keptDataVersion } from '@/trip/client/device-cache'
 import {
-  checklistQuery,
   dayQuery,
   homeQuery,
   keys,
@@ -15,7 +14,6 @@ import {
   schedulesQuery,
 } from '@/trip/client/queries'
 import {
-  Checklist,
   DayPage,
   december,
   HomeState,
@@ -40,7 +38,6 @@ const keptQueries = [
   kept(homeQuery, HomeState),
   kept(dayQuery(december(14)), DayPage),
   kept(schedulesQuery, Schedules),
-  kept(checklistQuery, Checklist),
   kept(scheduleMapQuery, ScheduleMap),
 ]
 
@@ -52,6 +49,7 @@ const notKept = [keys.scheduleSnapshot]
 const fingerprints = new Map([
   [5, 'd88a0a0526efe4d5'],
   [6, '20813e21332ef7c7'],
+  [7, '85a47534bd0a8510'],
 ])
 
 /**

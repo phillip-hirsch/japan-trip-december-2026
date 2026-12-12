@@ -27,7 +27,6 @@ import {
 } from '@/trip/client/read-order'
 import type { Read } from '@/trip/client/read-order'
 import {
-  checklistQuery,
   dayQuery,
   homeQuery,
   keys,
@@ -42,7 +41,6 @@ import { getHome, getScheduleSnapshot } from '@/trip/trip/trip.functions'
 export { useHome } from '@/trip/client/queries.home'
 
 export {
-  checklistQuery,
   dayQuery,
   homeQuery,
   keys,
@@ -200,7 +198,6 @@ const readSnapshot = async (queryClient: QueryClient) => {
     storeRead(queryClient, dayQuery(page.day.date), page, read)
   }
 
-  storeRead(queryClient, checklistQuery, snapshot.checklist, read)
   storeRead(queryClient, scheduleMapQuery, snapshot.map, read)
 
   // A link can open on any page. Keep Home ready for the first offline visit,
@@ -227,7 +224,7 @@ const readSnapshot = async (queryClient: QueryClient) => {
 
 const scheduleSnapshotQuery = queryOptions({
   queryKey: keys.scheduleSnapshot,
-  // The device keeps the Schedules, Days, Checklist and map the snapshot
+  // The device keeps the Schedules, Days and map the snapshot
   // stores, so keeping the snapshot too would store a second copy.
   meta: { kept: false },
   queryFn: ({ client }) => readSnapshot(client),
@@ -259,10 +256,9 @@ const affectedBy = {
   activity: withTheScheduleDaysAndMap,
   stayNote: withTheSchedule,
   hotelDetails: withTheScheduleDaysAndMap,
-  stayEdit: [...withTheScheduleDaysAndMap, keys.checklist],
+  stayEdit: withTheScheduleDaysAndMap,
   pin: withTheScheduleDaysAndMap,
   tripNote: [keys.schedules],
-  checklist: [keys.checklist],
 } as const satisfies Record<string, ReadonlyArray<QueryKey>>
 
 export type TripWrite = keyof typeof affectedBy

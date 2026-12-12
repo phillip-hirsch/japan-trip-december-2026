@@ -10,7 +10,7 @@ export interface Read {
 
 /**
  * Numbers each read as it starts, and records the read on its answer. The
- * Schedules, the Days, the Checklist and Home store an answer only if no answer
+ * Schedules, the Days, the map and Home store an answer only if no answer
  * from a later read is stored. Arrival order doesn't matter, so a slow read
  * never rolls back a newer one. Every Schedule snapshot that fills them uses
  * the same numbers.

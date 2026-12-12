@@ -7,7 +7,7 @@ export type SaveAnswer = Data.TaggedEnum<{
   Saved: {}
   Refused: { readonly problem: string }
   /**
-   * What the value was for no longer exists, such as an item removed on
+   * What the value was for no longer exists, such as an Activity removed on
    * another device: what the write affects is refetched, so it goes away.
    */
   Gone: { readonly problem: string }
@@ -15,26 +15,17 @@ export type SaveAnswer = Data.TaggedEnum<{
 
 export const SaveAnswer = Data.taggedEnum<SaveAnswer>()
 
-type WrittenTag =
-  | 'Written'
-  | 'Added'
-  | 'Edited'
-  | 'Set'
-  | 'Ticked'
-  | 'Removed'
-  | 'Moved'
+type WrittenTag = 'Written' | 'Added' | 'Edited' | 'Set' | 'Removed' | 'Moved'
 
 /**
- * What every write can answer: it was written, or the Day, Stay, Activity or
- * Checklist item it was for no longer exists. The save
- * flow answers these alike for every editor.
+ * What every write can answer: it was written, or the Day, Stay or Activity
+ * it was for no longer exists. The save flow answers these alike for every editor.
  */
 export type SharedOutcome =
   | { readonly [T in WrittenTag]: { readonly _tag: T } }[WrittenTag]
   | { readonly _tag: 'DayNotFound'; readonly date: IsoDate }
   | { readonly _tag: 'StayNotFound' }
   | { readonly _tag: 'ActivityNotFound' }
-  | { readonly _tag: 'ChecklistItemNotFound' }
 
 /** The outcomes of a write only its editor answers. */
 export type OwnOutcome<O> = Exclude<O, SharedOutcome>
@@ -46,7 +37,6 @@ const sharedAnswers = {
   Added: saved,
   Edited: saved,
   Set: saved,
-  Ticked: saved,
   Removed: saved,
   Moved: saved,
   DayNotFound: ({ date }: { readonly date: IsoDate }) =>
@@ -62,11 +52,6 @@ const sharedAnswers = {
     SaveAnswer.Gone({
       problem:
         'This Activity is no longer on this Day, perhaps removed on another device.',
-    }),
-  ChecklistItemNotFound: () =>
-    SaveAnswer.Gone({
-      problem:
-        'This item is no longer on your Checklist, perhaps removed on another device.',
     }),
 } satisfies {
   readonly [T in SharedOutcome['_tag']]: (

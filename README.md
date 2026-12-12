@@ -27,9 +27,9 @@ The app runs on Cloudflare Workers behind Cloudflare Access, and one person uses
 - **Day pages.** Each Day has its Activities in Phillip's own order, with optional Tokyo times, notes and Pins.
 - **Stay edits.** Split a Stay, merge two, move the date between them, or change a Stay's Base. The Schedule refuses an edit that breaks its rules and says why.
 - **Hotel details and Pins.** Each Stay keeps its hotel's name, address and confirmation number. A Pin comes from a pasted Google Maps link or a drop on the map.
-- **Notes and a Checklist.** A Trip note, Stay notes and Day notes, plus a Checklist with reminder dates.
+- **Notes.** Keep notes for the whole Trip, each Stay and each Day.
 - **Map.** Train moves follow the real rail lines, from Japan's national rail data, when the route is known. The full-screen map shows every Stay, Pin and move.
-- **Offline.** Once the phone has saved the app and trip, Home, all 15 Days, the Schedule, Checklist and Map open without a connection, even after closing the app. The map shows street detail where you viewed it online. Editing pauses until you reconnect.
+- **Offline.** Once the phone has saved the app and trip, Home, all 15 Days, the Schedule and Map open without a connection, even after closing the app. The map shows street detail where you viewed it online. Editing pauses until you reconnect.
 - **Sync.** Every device catches up when the app opens, regains focus or reconnects. A save that can't reach the server keeps its text in the field, marked "not saved", with a Retry button.
 
 [`GLOSSARY.md`](GLOSSARY.md) defines the capitalized terms.
@@ -41,7 +41,7 @@ All four phases are live. The spec is [issue #1](https://github.com/phillip-hirs
 | Phase       | What it covers                                                                | Status |
 | ----------- | ----------------------------------------------------------------------------- | ------ |
 | 1. Plan     | Four candidate Itineraries from gpt-6-astra, compared on a map. Option 1 won. | Done   |
-| 2. Schedule | The Schedule, Day pages, notes, the Checklist and sync                        | Live   |
+| 2. Schedule | The Schedule, Day pages, notes and sync                                       | Live   |
 | 3. Bookings | Activities, Hotel details, Stay edits, Pins and the full-screen map           | Live   |
 | 4. Offline  | The Home Screen app, offline reading and the offline map                      | Live   |
 
@@ -89,7 +89,7 @@ CI runs the same checks on every pull request.
 
 ```text
 src/
-  routes/       /, /schedule, /schedule/$date, /map, /checklist
+  routes/       /, /schedule, /schedule/$date, /map
   trip/         one folder per service, plus what they share
     domain/         types, calendar, limits and Schedule rules shared by browser and server
     catalogue/      places, stations, rail lines and rail geometry
@@ -118,7 +118,7 @@ docs/           ADRs, the Itinerary write-up and guides
 
 ## Privacy
 
-The Itinerary and the docs are in git. The Schedule, Checklist, notes and bookings live only in the deployed Durable Object, never in commits ([ADR 0007](docs/adr/0007-one-schedule-created-from-option-1.md)). The build fails if the prerendered page holds an email address or loader data.
+The Itinerary and the docs are in git. The Schedule, notes and bookings live only in the deployed Durable Object, never in commits ([ADR 0007](docs/adr/0007-one-schedule-created-from-option-1.md)). The build fails if the prerendered page holds an email address or loader data.
 
 ## Contributing
 

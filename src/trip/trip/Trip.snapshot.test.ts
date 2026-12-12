@@ -2,31 +2,17 @@ import { assert, describe, it } from '@effect/vitest'
 import { Effect, Predicate } from 'effect'
 
 import { tripDates } from '@/trip/domain/calendar'
-import { ChecklistItem, december } from '@/trip/domain/domain'
+import { december } from '@/trip/domain/domain'
 import type { ScheduleSnapshot } from '@/trip/domain/domain'
 import { option1 } from '@/trip/itinerary/option-1'
 import { add } from '@/trip/trip/Trip.activities.testing'
-import {
-  checklistItems,
-  kyotoStayId,
-  operation,
-  storage,
-  tick,
-  testTrip,
-} from '@/trip/trip/testing'
+import { kyotoStayId, storage, testTrip } from '@/trip/trip/testing'
 import { Trip } from '@/trip/trip/Trip'
 
 const scheduleSnapshot = Trip.use((trip) => trip.scheduleSnapshot)
 
 const writeTripNote = Trip.use((trip) =>
   trip.writeTripNote({ note: 'Pack light.' }),
-)
-
-const addOwnItem = Trip.use((trip) =>
-  trip.addOwnChecklistItem({
-    operationId: operation(9),
-    text: 'Buy a Suica card',
-  }),
 )
 
 /** Every note and address the snapshot carries, by where it was written. */
@@ -49,7 +35,7 @@ const notesAndAddressesOf = ({ schedules, days }: ScheduleSnapshot) => ({
 
 describe('Trip.scheduleSnapshot', () => {
   it.effect(
-    'reads the whole current Schedule: every Day page, the Checklist with its Ticks, and every note and address',
+    'reads the whole current Schedule: every Day page and every note and address',
     () =>
       Effect.gen(function* () {
         const kyoto = yield* kyotoStayId
@@ -71,9 +57,6 @@ describe('Trip.scheduleSnapshot', () => {
         )
         yield* add(3, december(15), 'Kiyomizu-dera')
         yield* writeTripNote
-        yield* addOwnItem
-        const firstItem = (yield* checklistItems)[0]?.id ?? ''
-        yield* tick(firstItem)
 
         const snapshot = yield* scheduleSnapshot
 
@@ -81,12 +64,6 @@ describe('Trip.scheduleSnapshot', () => {
           {
             days: snapshot.days.map(({ day }) => day.date),
             ...notesAndAddressesOf(snapshot),
-            ticked: snapshot.checklist.items
-              .filter(({ ticked }) => ticked)
-              .map(({ id }) => id),
-            ownItems: snapshot.checklist.items.flatMap((item) =>
-              ChecklistItem.guards.Own(item) ? [item.text] : [],
-            ),
           },
           {
             days: [...tripDates],
@@ -99,15 +76,13 @@ describe('Trip.scheduleSnapshot', () => {
             tonightsAddresses: [9, 10, 11, 12].map(
               (day) => `${december(day)} 1 Example-cho`,
             ),
-            ticked: [firstItem],
-            ownItems: ['Buy a Suica card'],
           },
         )
       }).pipe(Effect.provide([testTrip, storage])),
   )
 
   it.effect(
-    'matches the Schedules, every Day page, the Checklist and the Schedule map as each is read on its own',
+    'matches the Schedules, every Day page and the Schedule map as each is read on its own',
     () =>
       Effect.gen(function* () {
         yield* add(2, december(9), 'Senso-ji')
@@ -120,7 +95,6 @@ describe('Trip.scheduleSnapshot', () => {
           days: yield* Effect.forEach(tripDates, (date) =>
             Trip.use((trip) => trip.day(date)),
           ),
-          checklist: yield* Trip.use((trip) => trip.checklist),
           map: yield* Trip.use((trip) => trip.scheduleMap),
         })
       }).pipe(Effect.provide([testTrip, storage])),

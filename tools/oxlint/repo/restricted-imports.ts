@@ -120,7 +120,7 @@ export const browserRestrictedImports = {
       name: '@/trip/domain/domain',
       allowTypeImports: true,
       message:
-        'Use `import type` for @/trip/domain/domain in browser code: its values are Effect Schemas, which stay on the server. Browser-safe helpers live beside it, such as @/trip/domain/checklist-items.',
+        'Use `import type` for @/trip/domain/domain in browser code: its values are Effect Schemas, which stay on the server. Browser-safe helpers live beside it, such as @/trip/domain/calendar.',
     },
   ],
   patterns: [

@@ -490,7 +490,7 @@ export function useSave<V>({
 }
 
 /**
- * A one-shot send, such as a Tick or moving an Activity. It has no saved
+ * A one-shot send, such as moving an Activity. It has no saved
  * value, so `sent` holds the value on its way, saved but not yet shown, or
  * not saved. `save` retries it.
  */
@@ -500,8 +500,8 @@ export const useSend = <V>({
 }: Pick<SaveOptions<V, V | undefined>, 'target' | 'write' | 'run'> & {
   /**
    * Whether a send not saved needs no retry, given what the page now shows.
-   * Examples are a Tick the Checklist shows ticked after all, or a move of
-   * an Activity since removed. The hook drops such a send.
+   * The hook drops such a send, for example a move of an Activity that
+   * has since been removed.
    */
   readonly moot?: (value: V) => boolean
 }) => {

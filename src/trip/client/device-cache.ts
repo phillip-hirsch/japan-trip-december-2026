@@ -21,10 +21,10 @@ declare module '@tanstack/react-query' {
 
 /**
  * The version of the data the app keeps on the device. Bump it whenever a
- * kept query's key or data changes shape. The app then discards what an
- * older version kept instead of reading it.
+ * kept query's key or data changes shape. Only compatible queries carry
+ * over from an older version.
  */
-export const keptDataVersion = 6
+export const keptDataVersion = 7
 
 /** Where IndexedDB keeps the cache. */
 const storageKey = 'query-cache'
@@ -52,6 +52,19 @@ interface KeptCache {
 }
 
 type KeptQuery = DehydratedState['queries'][number]
+
+const compatibleQueries = (stored: KeptCache | undefined, version: number) => {
+  if (stored?.version === version) return stored.cache.queries
+
+  // Version 7 removed the Checklist. Every other page still works offline.
+  if (stored?.version === 6 && version === 7) {
+    return stored.cache.queries.filter(
+      ({ queryKey }) => queryKey[0] !== 'checklist',
+    )
+  }
+
+  return []
+}
 
 interface Restore {
   readonly restored: Promise<void>
@@ -126,10 +139,9 @@ const keptQueries = (queryClient: QueryClient): ReadonlyArray<KeptQuery> =>
  * What the device keeps after this app saves `queries` over `stored`.
  * Another tab may have saved `stored` since this app last read it.
  *
- * The app leaves a newer version's data as it is and discards an older
- * version's. Otherwise it writes the queries it `changed` since its last
- * save, and the others only where the device keeps nothing for them. So it
- * never undoes another tab's newer save.
+ * The app leaves a newer version's data as it is. Otherwise it writes the
+ * queries it `changed` since its last save and fills gaps in the compatible
+ * queries, so it never undoes another tab's newer save.
  *
  * When two tabs read the same query from the network at about the same
  * time, such as one opening while the other saves, the device keeps the copy
@@ -144,9 +156,7 @@ const savedOver = (
   if (stored !== undefined && stored.version > version) return stored
 
   const merged = new Map<string, KeptQuery>(
-    stored?.version === version
-      ? stored.cache.queries.map((query) => [query.queryHash, query])
-      : [],
+    compatibleQueries(stored, version).map((query) => [query.queryHash, query]),
   )
 
   for (const query of queries) {
@@ -199,7 +209,9 @@ export const keepCacheOnDevice = (
   const restored = Promise.resolve()
     .then(() => get<KeptCache>(storageKey, keptStore()))
     .then((stored) => {
-      if (stored?.version !== version) return
+      const queries = compatibleQueries(stored, version)
+
+      if (queries.length === 0) return
 
       // What the app read before the restore ended, such as the data the
       // server rendered into the page, is newer than anything kept, so the
@@ -208,7 +220,7 @@ export const keepCacheOnDevice = (
 
       try {
         hydrate(queryClient, {
-          queries: stored.cache.queries.filter(
+          queries: queries.filter(
             (query) => queryClient.getQueryData(query.queryKey) === undefined,
           ),
         })
