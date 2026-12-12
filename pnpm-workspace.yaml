@@ -19,14 +19,6 @@ overrides:
   tsrs: 7.1.0-rc.2
   # @vitejs/plugin-react 6.3.1 declares oxc-transform-react >=0.152.0 <0.157.0; the project uses 0.158
   '@vitejs/plugin-react>oxc-transform-react:peer': '*'
-# Published 2026-12-10, under a day before this update. Remove once they're a day old.
-minimumReleaseAgeExclude:
-  - cf@1.1.0
-  - '@cloudflare/config@1.1.1'
-  - '@cloudflare/vite-plugin@2.0.3'
-  - '@cloudflare/build-output-utils@1.0.2'
-  - '@cloudflare/runtime-types@1.0.3'
-  - miniflare@5.20261208.1
 patchedDependencies:
   # oxc#30960: getNodeByRangeIndex crashes inside `declare module`. Drop once vite-plus pins an oxlint with oxc#30961.
   oxlint@1.97.0: patches/oxlint@1.97.0.patch

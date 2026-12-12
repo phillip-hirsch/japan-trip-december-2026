@@ -1,194 +1,51 @@
-import { Predicate } from 'effect'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { BedIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Predicate } from 'effect'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 import { Activities } from '@/components/activities'
 import { ButtonLink } from '@/components/button-link'
-import {
-  AnchorBadges,
-  AnchorNotes,
-  DayTripLine,
-  isBirthday,
-  MoveRoute,
-  MoveTravel,
-} from '@/components/day-details'
+import { DayPlan, isBirthday, MoveDetails } from '@/components/day-details'
 import { HotelDetailsList } from '@/components/hotel-details'
 import { LastUpdated } from '@/components/last-updated'
 import { DayNote } from '@/components/notes'
-import { DisplayJa } from '@/components/display-ja'
-import { NewPlaceBadge } from '@/components/new-place-badge'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemFooter,
-  ItemMedia,
-  ItemTitle,
-} from '@/components/ui/item'
-import { VerifyClaims } from '@/components/verify-claims'
+import { PlaceName } from '@/components/place-name'
+import { stayElementId } from '@/components/stay-section'
 import { useSwipe } from '@/hooks/use-swipe'
 import { cn } from '@/lib/utils'
+import { places } from '@/trip/catalogue/places'
+import type { ScreenQuery } from '@/trip/client/last-updated'
 import {
   formatDay,
-  formatNights,
   formatShortDate,
+  formatWeekday,
   nextTripDate,
   previousTripDate,
   tripDates,
 } from '@/trip/domain/calendar'
-import type {
-  DayPage,
-  IsoDate,
-  NextMove,
-  TonightsHotel,
-} from '@/trip/domain/domain'
-import { places } from '@/trip/catalogue/places'
-import type { ScreenQuery } from '@/trip/client/last-updated'
+import type { DayPage, IsoDate } from '@/trip/domain/domain'
 
 function DayStep({
   date,
   direction,
 }: {
   date: IsoDate | undefined
-  direction: 'previous' | 'next'
+  direction: 'Previous' | 'Next'
 }) {
-  const Icon = direction === 'previous' ? ChevronLeftIcon : ChevronRightIcon
-
-  const icon = (
-    <Icon
-      aria-hidden
-      data-icon={direction === 'previous' ? 'inline-start' : 'inline-end'}
-    />
-  )
-
-  if (date === undefined) {
-    return (
-      <Button
-        variant="outline"
-        size="icon-sm"
-        disabled
-        aria-label={
-          direction === 'previous' ? 'No earlier Day' : 'No later Day'
-        }
-      >
-        {icon}
-      </Button>
-    )
-  }
+  if (!date) return <span />
+  const Icon = direction === 'Previous' ? ChevronLeftIcon : ChevronRightIcon
 
   return (
     <ButtonLink
       to="/schedule/$date"
       params={{ date }}
       variant="outline"
-      size="sm"
-      aria-label={`${direction === 'previous' ? 'Previous' : 'Next'} Day, ${formatDay(date)}`}
+      size="icon-lg"
+      aria-label={`${direction} day, ${formatDay(date)}`}
     >
-      {direction === 'previous' && icon}
-      {formatShortDate(date)}
-      {direction === 'next' && icon}
+      <Icon aria-hidden />
     </ButtonLink>
   )
 }
-
-function DayPager({ date, className }: { date: IsoDate; className?: string }) {
-  return (
-    <nav
-      aria-label="Days"
-      className={cn('flex items-center justify-between gap-3', className)}
-    >
-      <DayStep date={previousTripDate(date)} direction="previous" />
-      <span className="text-xs tracking-[0.3em] text-muted-foreground uppercase">
-        Day {tripDates.indexOf(date) + 1} of {tripDates.length}
-      </span>
-      <DayStep date={nextTripDate(date)} direction="next" />
-    </nav>
-  )
-}
-
-function DaySection({
-  id,
-  title,
-  children,
-}: {
-  id: string
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="mb-4 text-xl font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  )
-}
-
-function TonightsHotelCard({ tonight }: { tonight: TonightsHotel }) {
-  return (
-    <Item variant="outline">
-      <ItemMedia className="w-14 justify-start">
-        <DisplayJa text={tonight.base.kanji} className="text-2xl" />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>
-          {tonight.base.romaji}
-          <NewPlaceBadge place={tonight.base} />
-        </ItemTitle>
-        <ItemDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {Predicate.isTagged('NotRecorded')(tonight.hotel) && (
-            <Badge variant="outline" className="text-muted-foreground">
-              <BedIcon data-icon="inline-start" aria-hidden />
-              Hotel not recorded
-            </Badge>
-          )}
-          <span>
-            <time dateTime={tonight.checkIn}>
-              {formatShortDate(tonight.checkIn)}
-            </time>
-            {' – '}
-            <time dateTime={tonight.checkOut}>
-              {formatShortDate(tonight.checkOut)}
-            </time>
-          </span>
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions className="text-sm text-muted-foreground tabular-nums">
-        {formatNights(tonight.nights)}
-      </ItemActions>
-      {Predicate.isTagged('Recorded')(tonight.hotel) && (
-        <ItemFooter className="sm:pl-[4.375rem]">
-          <HotelDetailsList details={tonight.hotel} />
-        </ItemFooter>
-      )}
-    </Item>
-  )
-}
-
-function NextMoveCard({ move, today }: { move: NextMove; today: IsoDate }) {
-  return (
-    <Item variant="outline" className="flex-col items-stretch gap-2">
-      <p className="text-xs tracking-widest text-muted-foreground uppercase">
-        {move.date === today ? (
-          'Today'
-        ) : (
-          <time dateTime={move.date}>{formatDay(move.date)}</time>
-        )}
-      </p>
-      <MoveRoute move={move} className="text-base" />
-      <MoveTravel move={move} className="pl-5.5" />
-    </Item>
-  )
-}
-
-const activitiesHeadingId = 'activities'
-
-const noteHeadingId = 'note'
 
 export function ScheduleDayView({
   page: { day, tonight, nextMove },
@@ -196,111 +53,144 @@ export function ScheduleDayView({
   query,
 }: {
   page: DayPage
-  eyebrow: ReactNode
-  /** The query the page read its Day with, to show when it was last updated. */
+  eyebrow: string
   query: ScreenQuery
 }) {
   const navigate = useNavigate()
+  const previous = previousTripDate(day.date)
+  const next = nextTripDate(day.date)
 
   const stepTo = (date: IsoDate | undefined) => {
-    if (date !== undefined) {
-      void navigate({ to: '/schedule/$date', params: { date } })
-    }
+    if (date) void navigate({ to: '/schedule/$date', params: { date } })
   }
 
   const swipe = useSwipe({
-    onSwipeLeft: () => stepTo(nextTripDate(day.date)),
-    onSwipeRight: () => stepTo(previousTripDate(day.date)),
+    onSwipeLeft: () => stepTo(next),
+    onSwipeRight: () => stepTo(previous),
   })
-
-  const birthday = isBirthday(day.anchors)
-
-  const nothingPlanned =
-    day.description === undefined && day.dayTrips.length === 0
-
-  const nearTonightOrTokyo =
-    tonight?.base.coordinates ?? places.tokyo.coordinates
 
   return (
     <article
-      className="mx-auto w-full max-w-3xl px-6 py-10 md:px-12 md:py-16"
+      className="mx-auto w-full max-w-3xl space-y-7 px-5 py-7 md:px-12 md:py-12"
       {...swipe}
     >
       <header>
-        <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">
-          {eyebrow}
-        </p>
-        <h1
-          className={cn(
-            'mt-4 text-4xl font-semibold md:text-5xl',
-            birthday && 'text-primary',
-          )}
-        >
-          <time dateTime={day.date}>{formatDay(day.date)}</time>
-        </h1>
-        <AnchorBadges
-          anchors={day.anchors}
-          freeDay={day.freeDay}
-          className="mt-4"
-        />
-        <div className="mt-2 flex flex-col gap-1">
-          <AnchorNotes anchors={day.anchors} />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <p className="tracking-widest uppercase">
+            {eyebrow} · Day {tripDates.indexOf(day.date) + 1} of{' '}
+            {tripDates.length}
+          </p>
+          <LastUpdated query={query} />
         </div>
-        <LastUpdated query={query} className="mt-3" />
-        <DayPager date={day.date} className="mt-8" />
+        <nav
+          aria-label="Days"
+          className="mt-4 grid grid-cols-[2.5rem_1fr_2.5rem] items-center text-center"
+        >
+          <DayStep direction="Previous" date={previous} />
+          <h1
+            className={cn(
+              'text-2xl font-semibold sm:text-3xl',
+              isBirthday(day.anchors) && 'text-primary',
+            )}
+          >
+            <time dateTime={day.date}>
+              <span className="sm:hidden">
+                {formatWeekday(day.date)}, {formatShortDate(day.date)}
+              </span>
+              <span className="hidden sm:inline">{formatDay(day.date)}</span>
+            </time>
+          </h1>
+          <DayStep direction="Next" date={next} />
+        </nav>
+        <div className="mt-6 flex flex-col gap-2 empty:hidden">
+          <DayPlan day={day} />
+        </div>
       </header>
-      <DaySection id="the-day" title="The day">
-        <div className="flex flex-col gap-3">
-          {day.dayTrips.map((dayTrip) => (
-            <DayTripLine
-              key={dayTrip.place.id}
-              dayTrip={dayTrip}
-              className="text-base"
-            />
-          ))}
-          {day.description !== undefined && (
-            <p className="text-base leading-relaxed">{day.description}</p>
-          )}
-          {nothingPlanned && (
-            <p className="text-sm text-muted-foreground">
-              {day.freeDay
-                ? 'A Free day: the source leaves it open.'
-                : 'The source says nothing more about this day.'}
-            </p>
-          )}
-          <VerifyClaims claims={day.verifyClaims} />
-        </div>
-      </DaySection>
-      <DaySection id={activitiesHeadingId} title="Activities">
-        <Activities
-          date={day.date}
-          activities={day.activities}
-          near={nearTonightOrTokyo}
-          labelledBy={activitiesHeadingId}
-        />
-      </DaySection>
-      <DaySection id={noteHeadingId} title="Note">
-        <DayNote date={day.date} note={day.note} labelledBy={noteHeadingId} />
-      </DaySection>
       {tonight && (
-        <DaySection id="tonight" title="Tonight">
-          <TonightsHotelCard tonight={tonight} />
-        </DaySection>
+        <section aria-labelledby="tonight" className="space-y-2 border-y py-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="tonight" className="text-lg font-semibold">
+              Tonight · <PlaceName place={tonight.base} />
+            </h2>
+            <Link
+              to="/schedule"
+              hash={stayElementId(tonight.id)}
+              className="text-sm underline underline-offset-4"
+            >
+              {Predicate.isTagged('Recorded')(tonight.hotel)
+                ? 'View stay'
+                : 'Add hotel'}
+            </Link>
+          </div>
+          {Predicate.isTagged('Recorded')(tonight.hotel) && (
+            <HotelDetailsList details={tonight.hotel} />
+          )}
+          <p className="text-sm text-muted-foreground">
+            Check out{' '}
+            <time dateTime={tonight.checkOut}>
+              {formatDay(tonight.checkOut)}
+            </time>
+          </p>
+        </section>
       )}
-      {nextMove && (
-        <DaySection id="next-move" title="Next Move">
-          <NextMoveCard move={nextMove} today={day.date} />
-        </DaySection>
-      )}
-      <p className="mt-12 text-sm text-muted-foreground">
-        <Link
-          to="/schedule"
-          hash={day.date}
-          className="text-foreground underline underline-offset-3"
+      <div className="flex flex-wrap gap-3 has-[form]:flex-col">
+        <section
+          aria-labelledby="activities"
+          className={day.activities.length ? 'w-full' : undefined}
         >
-          See this Day in the whole Schedule
-        </Link>
-      </p>
+          <h2
+            id="activities"
+            className={
+              day.activities.length ? 'mb-3 text-xl font-semibold' : 'sr-only'
+            }
+          >
+            Activities
+          </h2>
+          <Activities
+            date={day.date}
+            activities={day.activities}
+            near={tonight?.base.coordinates ?? places.tokyo.coordinates}
+            labelledBy="activities"
+          />
+        </section>
+        <section
+          aria-labelledby="note"
+          className={day.note ? 'w-full' : undefined}
+        >
+          <h2
+            id="note"
+            className={day.note ? 'mb-3 text-xl font-semibold' : 'sr-only'}
+          >
+            Day note
+          </h2>
+          <DayNote date={day.date} note={day.note} labelledBy="note" />
+        </section>
+      </div>
+      {nextMove && nextMove.date > day.date && (
+        <section
+          aria-labelledby="next-move"
+          className="space-y-2 border-t pt-5"
+        >
+          <h2 id="next-move" className="text-sm text-muted-foreground">
+            Next move ·{' '}
+            <Link
+              to="/schedule/$date"
+              params={{ date: nextMove.date }}
+              className="underline underline-offset-4"
+            >
+              {formatDay(nextMove.date)}
+            </Link>
+          </h2>
+          <MoveDetails move={nextMove} />
+        </section>
+      )}
+      <Link
+        to="/schedule"
+        hash={day.date}
+        className="block text-sm underline underline-offset-4"
+      >
+        View day in schedule
+      </Link>
     </article>
   )
 }

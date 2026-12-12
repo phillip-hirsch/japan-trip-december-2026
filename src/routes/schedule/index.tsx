@@ -22,20 +22,20 @@ function SchedulePage() {
   const { current: schedule, tripNote } = useSuspenseQuery(schedulesQuery).data
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-6 py-10 md:px-12 md:py-16">
+    <article className="mx-auto w-full max-w-3xl px-5 py-7 md:px-12 md:py-12">
       <header>
-        <h1 className="text-5xl font-semibold md:text-6xl">Schedule</h1>
+        <h1 className="text-4xl font-semibold md:text-5xl">Schedule</h1>
         <LastUpdated query={schedulesQuery} className="mt-3" />
         <AnchorWarnings warnings={schedule.anchorWarnings} className="mt-6" />
         <VerifyClaims claims={schedule.verifyClaims} className="mt-6" />
       </header>
+      <ScheduleSections schedule={schedule} />
       <section aria-labelledby="trip-note" className="mt-12">
         <h2 id="trip-note" className="mb-4 text-xl font-semibold">
           Trip note
         </h2>
         <TripNote note={tripNote} labelledBy="trip-note" />
       </section>
-      <ScheduleSections schedule={schedule} />
     </article>
   )
 }

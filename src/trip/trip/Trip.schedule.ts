@@ -1,14 +1,10 @@
-import { DateTime, Effect, Option, Struct } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 
-import {
-  birthdayDate,
-  isTripDate,
-  tokyoDateAt,
-  tripEndDate,
-} from '@/trip/domain/calendar'
+import { birthdayDate, isTripDate, tokyoDateAt } from '@/trip/domain/calendar'
 import { DayNotFound, Hotel } from '@/trip/domain/domain'
 import type {
   DayPage,
+  ScheduleDayDetail,
   IsoDate,
   ItineraryContent,
   ScheduleDetail,
@@ -76,49 +72,37 @@ export const copyOf = (itinerary: ItineraryContent): ScheduleCopy => {
   }
 }
 
-const isDepartureDay = (date: IsoDate) => date === tripEndDate
-
-const firstMoveOnOrAfter = (days: ScheduleDetail['days'], date: IsoDate) =>
-  days
-    .filter((later) => later.date >= date)
-    .flatMap((later) =>
-      later.move ? [{ date: later.date, ...later.move }] : [],
-    )
-    .at(0)
-
 const dayPageFor = (
   schedule: ScheduleDetail,
-  day: ScheduleDetail['days'][number],
+  day: ScheduleDayDetail,
 ): DayPage => {
-  const tonight = isDepartureDay(day.date)
-    ? undefined
-    : stayForNight(schedule.stays, day.date)
+  const tonight = stayForNight(schedule.stays, day.date)
 
-  const nextMove = firstMoveOnOrAfter(schedule.days, day.date)
+  const next = schedule.days.find(
+    (later) => later.date >= day.date && later.move !== undefined,
+  )
 
   return {
     day,
     ...(tonight && {
       tonight: {
         id: tonight.id,
-        ...Struct.pick(tonight, [
-          'base',
-          'checkIn',
-          'checkOut',
-          'nights',
-          'hotel',
-        ]),
+        base: tonight.base,
+        checkIn: tonight.checkIn,
+        checkOut: tonight.checkOut,
+        nights: tonight.nights,
+        hotel: tonight.hotel,
       },
     }),
-    ...(nextMove && { nextMove }),
+    ...(next?.move && { nextMove: { date: next.date, ...next.move } }),
   }
 }
 
-const findDayPage = (schedule: ScheduleDetail, date: IsoDate) =>
-  Option.map(
-    Option.fromUndefinedOr(schedule.days.find((day) => day.date === date)),
-    (day) => dayPageFor(schedule, day),
-  )
+const findDayPage = (schedule: ScheduleDetail, date: IsoDate) => {
+  const day = schedule.days.find((day) => day.date === date)
+
+  return day && dayPageFor(schedule, day)
+}
 
 /** A defect: every Trip date has a Day in the Schedule. */
 const noDayOn = (date: IsoDate) =>
@@ -133,7 +117,7 @@ const homeStateOf = Effect.fnUntraced(function* (
   const home = homeStateOn(date, {
     readAt: DateTime.formatIso(now),
     schedule,
-    today: Option.getOrUndefined(findDayPage(schedule, date)),
+    today: findDayPage(schedule, date),
   })
 
   if (home === undefined) {
@@ -188,11 +172,12 @@ export const scheduleMethods = Effect.sync(() => {
         const { schedules, storedCurrent } = yield* schedulesIn(store)
         const checklist = yield* checklistIn(store, storedCurrent)
 
-        const { current } = schedules
-
         return {
+          readAt: DateTime.formatIso(yield* DateTime.now),
           schedules,
-          days: current.days.map((day) => dayPageFor(current, day)),
+          days: schedules.current.days.map((day) =>
+            dayPageFor(schedules.current, day),
+          ),
           checklist,
           map: scheduleMapOf(storedCurrent.copy),
         } satisfies ScheduleSnapshot
@@ -231,11 +216,9 @@ export const scheduleMethods = Effect.sync(() => {
     const schedule = yield* currentSchedule
     const page = findDayPage(schedule, date)
 
-    if (Option.isNone(page)) {
-      return yield* noDayOn(date)
-    }
+    if (page === undefined) return yield* noDayOn(date)
 
-    return page.value
+    return page
   })
 
   return {

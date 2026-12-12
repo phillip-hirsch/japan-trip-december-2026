@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 
 import type { AnchorWarning, ScheduleStayDetail } from '@/trip/domain/domain'
 
+export const stayElementId = (stayId: string) => `stay-${stayId}`
+
 /**
  * What a Stay edit editor works on: a Stay of the Schedule shown, with the
  * Stay edits it offers, the Stays its offers name, and the Anchor warnings

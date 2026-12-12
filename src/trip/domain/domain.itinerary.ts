@@ -37,10 +37,6 @@ export const Place = Schema.Struct({
 
 export type Place = typeof Place.Type
 
-export const AccommodationKind = Schema.Literal('hotel')
-
-export type AccommodationKind = typeof AccommodationKind.Type
-
 /**
  * Consecutive nights at one hotel. Its nights are derived from its dates. Its
  * highlights are sights the source lists for the Stay without assigning them
@@ -50,7 +46,7 @@ export const Stay = Schema.Struct({
   base: PlaceId,
   checkIn: IsoDate,
   checkOut: IsoDate,
-  accommodation: AccommodationKind,
+  accommodation: Schema.Literal('hotel'),
   highlights: Schema.Array(Schema.String),
 })
 
@@ -205,14 +201,6 @@ export const StaySummary = Schema.Struct({
 
 export type StaySummary = typeof StaySummary.Type
 
-export const StayDetail = Schema.Struct({
-  ...Stay.fields,
-  ...StaySummary.fields,
-  verifyClaims: Schema.Array(VerifyClaimDetail),
-})
-
-export type StayDetail = typeof StayDetail.Type
-
 export const RailSectionDetail = Schema.Struct({
   ...RailSection.fields,
   from: Station,
@@ -238,17 +226,6 @@ export const DayTripDetail = Schema.Struct({
 })
 
 export type DayTripDetail = typeof DayTripDetail.Type
-
-export const DayDetail = Schema.Struct({
-  ...Day.fields,
-  anchors: Schema.Array(Anchor),
-  move: Schema.optionalKey(MoveDetail),
-  dayTrips: Schema.Array(DayTripDetail),
-  verifyClaims: Schema.Array(VerifyClaimDetail),
-  freeDay: Schema.Boolean,
-})
-
-export type DayDetail = typeof DayDetail.Type
 
 /**
  * A rail section as the map draws it: along its rail line, or straight

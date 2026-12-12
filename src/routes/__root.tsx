@@ -95,17 +95,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <SidebarProvider>
                 <AppSidebar />
                 <SidebarInset className="min-w-0 pb-(--tab-bar-height) md:pb-0">
+                  <ConnectionBanner />
                   {children}
                 </SidebarInset>
                 <BottomTabBar />
               </SidebarProvider>
             </TooltipProvider>
           </Toaster>
-          <ConnectionBanner />
         </div>
         <TanStackDevtools
           config={{
-            position: 'bottom-right',
+            triggerHidden: true,
           }}
           plugins={[
             {

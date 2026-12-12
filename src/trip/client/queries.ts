@@ -35,6 +35,8 @@ import {
   schedulesQuery,
   subscribeToQuery,
 } from '@/trip/client/queries.reads'
+import { tokyoDateAt } from '@/trip/domain/calendar'
+import { homeStateOn } from '@/trip/domain/home-state'
 import { getHome, getScheduleSnapshot } from '@/trip/trip/trip.functions'
 
 export { useHome } from '@/trip/client/queries.home'
@@ -187,11 +189,7 @@ const storeRead = <T, K extends QueryKey>(
   })
 }
 
-/**
- * Reads the Schedule snapshot, and stores the Schedules, every Day page, the
- * Checklist and the Schedule map from it, skipping any already stored from a
- * later read.
- */
+/** Fill every offline page unless a later read has already answered. */
 const readSnapshot = async (queryClient: QueryClient) => {
   const started = startRead()
   const snapshot = await getScheduleSnapshot()
@@ -205,6 +203,25 @@ const readSnapshot = async (queryClient: QueryClient) => {
   storeRead(queryClient, checklistQuery, snapshot.checklist, read)
   storeRead(queryClient, scheduleMapQuery, snapshot.map, read)
 
+  // A link can open on any page. Keep Home ready for the first offline visit,
+  // using the server's Tokyo date even when the phone clock is wrong.
+  const previous = queryClient.getQueryData(homeQuery.queryKey)
+  const { readAt } = snapshot
+
+  if (readAt === undefined || (previous && previous.readAt > readAt)) {
+    return snapshot
+  }
+
+  const date = tokyoDateAt(Date.parse(readAt))
+
+  const home = homeStateOn(date, {
+    readAt,
+    schedule: snapshot.schedules.current,
+    today: snapshot.days.find(({ day }) => day.date === date),
+  })
+
+  if (home) storeRead(queryClient, homeQuery, home, read)
+
   return snapshot
 }
 
@@ -216,14 +233,7 @@ const scheduleSnapshotQuery = queryOptions({
   queryFn: ({ client }) => readSnapshot(client),
 })
 
-/**
- * Stores the Schedules, every Day page, the Checklist and the Schedule map
- * from the Schedule snapshot, so any Day and the map open offline, even ones
- * never opened on this device.
- * They all come from one snapshot, except any stored from a later read. It reads
- * the snapshot after hydration, on focus and on reconnect, and every write
- * reads it too. It never re-renders its component.
- */
+/** Refresh offline pages after hydration, on focus and on reconnect. */
 export const useScheduleSnapshot = () => {
   useQuery({ ...scheduleSnapshotQuery, notifyOnChangeProps: [] })
 }
@@ -287,9 +297,7 @@ const invalidate = (
     queryKey === keys.home ? [] : [queryClient.invalidateQueries({ queryKey })],
   )
 
-  // Home isn't in the snapshot, and offline it opens as last read, so a save
-  // must reach the Home the device keeps, shown or not. The invalidation
-  // doesn't refetch Home, because readHome reads it.
+  // Home also refreshes independently if the full snapshot stalls after a save.
   if (queryKeys.includes(keys.home)) {
     const shown = queryClient
       .getQueryCache()

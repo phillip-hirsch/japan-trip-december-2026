@@ -51,8 +51,7 @@ Phillip's one plain-text note about the whole Trip, shown on the Schedule page.
 _Avoid_: general note, global note
 
 **Schedule snapshot**:
-The current Schedule read whole at one moment: every Day page, the Checklist with its Ticks, the Schedule with every note and Hotel details, and the Schedule on its map. The app stores each of them from the last one it read and keeps them on the device, so the Schedule, any Day and the map open offline. That includes a Day never opened there, even after the app has closed.
-_Avoid_: cache, dump, export
+The Schedule, Trip note, all 15 Day pages, Checklist and map read together. The phone also keeps Home for the server’s Tokyo date, so it opens offline even if you started on another page.
 
 **Day page**:
 A Day of the Schedule on its own page at /schedule/$date: the Day's source description and Day trips, its Activities, its Day note, Tonight's hotel and the Next Move.
@@ -61,7 +60,7 @@ A Day of the Schedule on its own page at /schedule/$date: the Day's source descr
 During the Trip, Home showing the Day page of the current Day in Tokyo, in place.
 
 **Tonight's hotel**:
-The Stay covering the night a Day ends with, with its Hotel details; absent on December 20. Shown as its Base marked "hotel not recorded" until its Hotel details are recorded.
+The Stay covering the night a Day ends with, with its Hotel details; absent on December 20. Until its Hotel details are recorded, the Day shows the Base and a link to add the hotel.
 
 **Next Move**:
 From a Day, the first Move dated that Day or later; absent once no Moves are left.
@@ -111,7 +110,7 @@ What the Schedule page shows while the Schedule breaks an Anchor or its last Sta
 _Avoid_: violation, alert, error
 
 **Free day**:
-A day deliberately left unplanned.
+A Day left open in the Itinerary with no Move, Day trip or Activity, other than Arrival and Departure.
 _Avoid_: open day, unscheduled day
 
 **Shigeharu**:

@@ -97,12 +97,10 @@ export const useTripNote = ({ note }: { note: string | undefined }) => {
 function NoteFrame({
   field,
   labelledBy,
-  emptyText,
   textClassName = 'text-base leading-relaxed',
 }: {
   field: SaveField<string>
   labelledBy: string
-  emptyText?: string
   textClassName?: string
 }) {
   const { value } = field
@@ -112,13 +110,7 @@ function NoteFrame({
       field={field}
       labelledBy={labelledBy}
       summary={
-        value === '' ? (
-          emptyText !== undefined && (
-            <p className="text-sm text-muted-foreground">{emptyText}</p>
-          )
-        ) : (
-          <NoteText text={value} className={textClassName} />
-        )
+        value !== '' && <NoteText text={value} className={textClassName} />
       }
       edits={[
         {
@@ -160,9 +152,7 @@ export function DayNote({
 }: Parameters<typeof useDayNote>[0] & { labelledBy: string }) {
   const field = useDayNote(props)
 
-  return (
-    <NoteFrame field={field} labelledBy={labelledBy} emptyText="No note yet." />
-  )
+  return <NoteFrame field={field} labelledBy={labelledBy} />
 }
 
 export function StayNote({
@@ -182,11 +172,5 @@ export function TripNote({
 }: Parameters<typeof useTripNote>[0] & { labelledBy: string }) {
   const field = useTripNote(props)
 
-  return (
-    <NoteFrame
-      field={field}
-      labelledBy={labelledBy}
-      emptyText="No Trip note yet."
-    />
-  )
+  return <NoteFrame field={field} labelledBy={labelledBy} />
 }

@@ -26,6 +26,7 @@ export const snapshotWith = (dayNote: string): ScheduleSnapshot => {
   )
 
   return {
+    readAt: new Date().toISOString(),
     schedules: {
       current: currentSchedule({ days: days.map(({ day }) => day) }),
       tripNote: 'Pack light.',
@@ -47,4 +48,6 @@ export const snapshotWith = (dayNote: string): ScheduleSnapshot => {
  * test file mocks `@/trip/trip/trip.functions`.
  */
 export const answerSnapshot = (snapshot: ScheduleSnapshot) =>
-  vi.mocked(getScheduleSnapshot).mockImplementation(async () => snapshot)
+  vi
+    .mocked(getScheduleSnapshot)
+    .mockImplementation(async () => ({ ...snapshot }))

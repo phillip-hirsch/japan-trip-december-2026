@@ -16,14 +16,12 @@ export function ConnectionBanner() {
     return (
       <div
         role="status"
-        className="fixed inset-x-0 top-0 z-50 flex items-center gap-3 border-b border-border bg-secondary px-4 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 text-sm text-secondary-foreground"
+        className="sticky top-0 z-50 flex shrink-0 items-center gap-3 border-b border-border bg-secondary px-4 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 text-sm text-secondary-foreground"
       >
         <WifiOffIcon className="size-4 shrink-0 text-muted-foreground" />
         <p>
           <span className="font-semibold">Offline.</span>{' '}
-          <span className="text-muted-foreground">
-            Editing is paused until the connection returns.
-          </span>
+          <span className="text-muted-foreground">Editing paused.</span>
         </p>
       </div>
     )
@@ -32,7 +30,7 @@ export function ConnectionBanner() {
   return (
     <div
       role="alert"
-      className="fixed inset-x-0 top-0 z-50 flex items-center gap-3 bg-primary px-4 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 text-sm text-primary-foreground"
+      className="sticky top-0 z-50 flex shrink-0 items-center gap-3 bg-primary px-4 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 text-sm text-primary-foreground"
     >
       <KeyRoundIcon className="size-4 shrink-0" />
       <p className="flex-1">

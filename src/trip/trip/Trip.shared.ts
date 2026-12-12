@@ -119,10 +119,19 @@ const claimsAttachedTo = (
     )
     .map(({ id, text }) => ({ id, text }))
 
-const staysAndDaysOf = (copy: ScheduleCopy) => {
+/** The stored Schedule as its page shows it. */
+export const scheduleDetailOf = ({
+  schedule,
+  copy,
+}: {
+  readonly schedule: ScheduleRecord
+  readonly copy: ScheduleCopy
+}): ScheduleDetail => {
   const moves = moveDetailsOf(copy)
 
   return {
+    ...schedule,
+    anchorWarnings: anchorWarningsOf(copy),
     verifyClaims: claimsAttachedTo(
       copy,
       VerifyClaimAttachment.cases.Itinerary.make({}),
@@ -130,6 +139,7 @@ const staysAndDaysOf = (copy: ScheduleCopy) => {
     stays: copy.stays.map((stay) => ({
       ...stay,
       ...staySummaryOf(stay),
+      offers: stayEditOffersOf(copy, stay),
       verifyClaims: claimsAttachedTo(
         copy,
         VerifyClaimAttachment.cases.Stay.make({ checkIn: stay.checkIn }),
@@ -160,6 +170,7 @@ const staysAndDaysOf = (copy: ScheduleCopy) => {
         ),
         freeDay:
           day.description === undefined &&
+          day.activities.length === 0 &&
           move === undefined &&
           dayTrips.length === 0 &&
           !dayAnchors.some(
@@ -169,26 +180,5 @@ const staysAndDaysOf = (copy: ScheduleCopy) => {
           ),
       }
     }),
-  }
-}
-
-/** The stored Schedule as its page shows it. */
-export const scheduleDetailOf = ({
-  schedule,
-  copy,
-}: {
-  readonly schedule: ScheduleRecord
-  readonly copy: ScheduleCopy
-}): ScheduleDetail => {
-  const { stays, ...rest } = staysAndDaysOf(copy)
-
-  return {
-    ...schedule,
-    ...rest,
-    stays: stays.map((stay) => ({
-      ...stay,
-      offers: stayEditOffersOf(copy, stay),
-    })),
-    anchorWarnings: anchorWarningsOf(copy),
   }
 }

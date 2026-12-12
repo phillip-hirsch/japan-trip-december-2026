@@ -115,6 +115,10 @@
   }
   html {
     @apply font-sans;
+    scroll-padding-bottom: var(--tab-bar-height);
+  }
+  html:has(main > [role='status'], main > [role='alert']) {
+    scroll-padding-top: calc(3rem + env(safe-area-inset-top));
   }
   body {
     /* Base UI: iOS Safari backdrops need a positioned body. */

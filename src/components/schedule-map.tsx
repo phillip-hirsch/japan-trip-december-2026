@@ -13,7 +13,7 @@ const ScheduleMapCanvas: ComponentType<{ map: ScheduleMapData }> = import.meta
 
 export function ScheduleMap({ map }: { map: ScheduleMapData }) {
   return (
-    <LazyMap className="h-full aspect-auto rounded-none border-0 sm:aspect-auto">
+    <LazyMap className="absolute inset-0 aspect-auto rounded-none border-0 sm:aspect-auto">
       <ScheduleMapCanvas map={map} />
     </LazyMap>
   )

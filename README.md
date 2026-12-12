@@ -9,8 +9,8 @@ The app runs on Cloudflare Workers behind Cloudflare Access, and one person uses
 
 <table>
   <tr>
-    <td><img src="docs/images/today.png" alt="Home on December 11, showing Today: day 6 of 15, the morning visit and its notes" width="260"></td>
-    <td><img src="docs/images/schedule.png" alt="The Schedule page with the Trip note and the first Stay, three nights in Tokyo" width="260"></td>
+    <td><img src="docs/images/today.png" alt="Home on December 12 with the optional Uji trip, tonight’s stay and the next train" width="260"></td>
+    <td><img src="docs/images/schedule.png" alt="The Schedule timeline grouped by stay, starting with three nights in Tokyo" width="260"></td>
     <td><img src="docs/images/map.png" alt="The map of central Japan, with the Trip's train moves drawn along the real rail lines between Tokyo, Kanazawa and Kyoto" width="260"></td>
   </tr>
   <tr>
@@ -23,13 +23,13 @@ The app runs on Cloudflare Workers behind Cloudflare Access, and one person uses
 ## Features
 
 - **Today on Home.** During the Trip, Home opens on the current Day in Tokyo time and moves to the next one at Tokyo midnight. Before the Trip, it counted down the days.
-- **One Schedule.** Stays, all 15 Days, and the fixed points of the Trip: arrival, a morning visit, a birthday, and departure. The Schedule started as a copy of the [Itinerary](docs/itinerary.md) and changes as plans do.
+- **One Schedule.** All 15 Days are grouped by Stay. Open a Stay for its hotel, notes and editing controls. The Schedule started as a copy of the [Itinerary](docs/itinerary.md) and changes as plans do.
 - **Day pages.** Each Day has its Activities in Phillip's own order, with optional Tokyo times, notes and Pins.
 - **Stay edits.** Split a Stay, merge two, move the date between them, or change a Stay's Base. The Schedule refuses an edit that breaks its rules and says why.
 - **Hotel details and Pins.** Each Stay keeps its hotel's name, address and confirmation number. A Pin comes from a pasted Google Maps link or a drop on the map.
 - **Notes and a Checklist.** A Trip note, Stay notes and Day notes, plus a Checklist with reminder dates.
 - **Map.** Train moves follow the real rail lines, from Japan's national rail data, when the route is known. The full-screen map shows every Stay, Pin and move.
-- **Offline.** The app installs to the iPhone Home Screen. With no connection, it opens from a cold start and shows the Schedule, every Day, the Checklist and notes from what the phone kept. The map draws all of Japan offline, with street detail wherever it was viewed online. Editing pauses until the connection returns.
+- **Offline.** Once the phone has saved the app and trip, Home, all 15 Days, the Schedule, Checklist and Map open without a connection, even after closing the app. The map shows street detail where you viewed it online. Editing pauses until you reconnect.
 - **Sync.** Every device catches up when the app opens, regains focus or reconnects. A save that can't reach the server keeps its text in the field, marked "not saved", with a Retry button.
 
 [`GLOSSARY.md`](GLOSSARY.md) defines the capitalized terms.

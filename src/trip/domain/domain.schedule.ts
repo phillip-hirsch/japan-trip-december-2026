@@ -5,12 +5,12 @@ import {
   AnchorWarning,
   anchorFields,
   Coordinates,
-  DayDetail,
+  Day,
   DayTripDetail,
   IsoDate,
   ItineraryMap,
   MoveDetail,
-  StayDetail,
+  Stay,
   StaySummary,
   VerifyClaimDetail,
 } from '@/trip/domain/domain.itinerary'
@@ -85,7 +85,9 @@ export type StayEditOffers = typeof StayEditOffers.Type
 
 export const ScheduleStayDetail = Schema.Struct({
   id: CopyId,
-  ...StayDetail.fields,
+  ...Stay.fields,
+  ...StaySummary.fields,
+  verifyClaims: Schema.Array(VerifyClaimDetail),
   note: Schema.optionalKey(Schema.String),
   hotel: Hotel,
   /**
@@ -132,15 +134,17 @@ export const Activity = Schema.Struct({
 export type Activity = typeof Activity.Type
 
 export const ScheduleDayDetail = Schema.Struct({
-  ...DayDetail.fields,
-  note: Schema.optionalKey(Schema.String),
-  /** Phillip's Activities, in the order he keeps them. */
-  activities: Schema.Array(Activity),
+  ...Day.fields,
   anchors: Schema.Array(ScheduleAnchor),
   move: Schema.optionalKey(ScheduleMoveDetail),
   dayTrips: Schema.Array(
     Schema.Struct({ id: CopyId, ...DayTripDetail.fields }),
   ),
+  verifyClaims: Schema.Array(VerifyClaimDetail),
+  freeDay: Schema.Boolean,
+  note: Schema.optionalKey(Schema.String),
+  /** Phillip's Activities, in the order he keeps them. */
+  activities: Schema.Array(Activity),
 })
 
 export type ScheduleDayDetail = typeof ScheduleDayDetail.Type
