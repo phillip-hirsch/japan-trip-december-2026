@@ -2,7 +2,17 @@
 
 ## Deploy
 
-`vp run deploy` runs `cf build`, then `cf deploy --prebuilt --mode production`, to https://japan-trip-december-2026.phillip-b52.workers.dev, the app's stable address. The Worker name is `japan-trip-december-2026`. That publishes the Build Output in `.cloudflare/output/v1`, including the prerendered shell and the TripStore SQLite export. You need `cf auth login`.
+Push to `main`. When every check in [CI](../.github/workflows/ci.yml) passes, the deploy job waits for Phillip's approval in the `production` environment, then ships the build those checks produced. A failing check deploys nothing, and pull requests never deploy. To approve, open the run on GitHub and choose **Review deployments**.
+
+CI enforces pnpm's one-day minimum release age on every package. The Mac's pnpm config exempts Cloudflare and Vite+ packages from that rule, so a deploy from there can ship a release only hours old. When CI refuses a package as too new, wait and rerun the failed job.
+
+Runs on `main` take turns, so deploys go out in push order and a new push never cancels one. A deploy waiting for approval also holds up the checks of later pushes. Approve or reject it to let them through. An approval can wait up to 30 days.
+
+Rerunning an older run can put its older commit back in production, so approve one only to roll back. GitHub allows reruns for 30 days.
+
+The app's stable address is https://japan-trip-december-2026.phillip-b52.workers.dev, and the Worker name is `japan-trip-december-2026`. The deploy publishes the Build Output in `.cloudflare/output/v1`, including the prerendered shell and the TripStore SQLite export. The `production` environment holds the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID` variable, and only accepts deploys from `main`.
+
+If GitHub Actions is down, `vp run deploy` builds and deploys from the Mac, skipping the checks, the approval and the full release-age rule. That command, and every other `cf` command in this doc, needs `cf auth login`.
 
 The deployed Worker already has `ACCESS_DEV_SIMULATION` set to `false`, and `cf deploy` keeps it. To change it on the existing Worker, run `vp exec cf workers secrets update ACCESS_DEV_SIMULATION --worker japan-trip-december-2026 --type secret_text --text false`. That command needs the Worker to exist. If the Worker is ever recreated, run `cf build`, then `vp exec cf deploy --prebuilt --mode production --secrets-file <file>` for the first deploy, where `<file>` is an untracked JSON file holding `{"ACCESS_DEV_SIMULATION": "false"}`. Never set it to `true`. A dry run of the deploy command uploads nothing and does not check secrets.
 
