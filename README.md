@@ -103,7 +103,7 @@ src/
   access/       the Access gate
   components/   UI, maps, tab bar and sidebar
   server.ts     the Worker entry
-scripts/        map tiles, rail geometry, the display font, the app manifest, the prerender and build checks
+scripts/        map tiles, rail geometry, the display font, the app manifest, the prerender, build and deploy checks
 docs/           ADRs, the Itinerary write-up and guides
 ```
 
