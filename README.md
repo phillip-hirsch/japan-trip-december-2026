@@ -83,7 +83,7 @@ vp test            # tests under src/
 vp run build       # the production build, which also checks the browser bundle
 ```
 
-CI runs the same checks on every pull request.
+CI runs the same checks on every pull request and every push to `main`, then [deploys](docs/deployment.md) `main` once Phillip approves.
 
 ## Project structure
 

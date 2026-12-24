@@ -1,5 +1,6 @@
 # The same gates AGENTS.md asks for locally, plus the build, whose plugins
-# check the browser bundle and the prerendered shell.
+# check the browser bundle and the prerendered shell. On main, the build that
+# passed then goes to production once Phillip approves it (docs/deployment.md).
 name: CI
 
 on:
@@ -10,14 +11,24 @@ on:
 permissions:
   contents: read
 
+# Whole runs on main take turns, so deploys go out in push order even when a
+# later push would finish its checks first. GitHub refuses queue: max with
+# cancel-in-progress: true, so each pull request run is its own group here, and
+# the check job cancels the outdated ones.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  queue: max
 
 jobs:
   check:
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      # Named by attempt, so a rerun never deploys an earlier attempt's build.
+      build-artifact: build-output-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,3 +53,47 @@ jobs:
       - run: vp test
 
       - run: vp run build
+
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-output-${{ github.run_attempt }}
+          path: .cloudflare/output
+          include-hidden-files: true
+          if-no-files-found: error
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push'
+    # Waits for Phillip's approval. Only this environment has the Cloudflare
+    # token.
+    environment:
+      name: production
+      url: https://japan-trip-december-2026.phillip-b52.workers.dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          cache: true
+          sfw: true
+          run-install: false
+
+      # Only for the cf CLI, at the lockfile's version. The prepare script would
+      # write a .dev.vars with ACCESS_DEV_SIMULATION=true, which has no place
+      # next to a production deploy.
+      - run: vp install --frozen-lockfile --ignore-scripts
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.check.outputs.build-artifact }}
+          path: .cloudflare/output
+
+      - run: vp exec cf deploy --prebuilt --mode production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
