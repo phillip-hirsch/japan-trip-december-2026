@@ -9,7 +9,7 @@
     "generate-routes": "tsr generate",
     "build": "cf build",
     "preview": "vp preview",
-    "deploy": "cf build && cf deploy --prebuilt --mode production",
+    "deploy": "node scripts/check-deploy-ready.ts && vp install --frozen-lockfile && cf build && cf deploy --prebuilt --mode production",
     "cf-typegen": "cf workers types",
     "prepare": "vp config && effect-tsgo patch --typescript --oxlint --tsrs && node -e \"fs.existsSync('.dev.vars') || fs.copyFileSync('.dev.vars.example', '.dev.vars')\" && cf workers types",
     "lint": "vp lint",
